@@ -7,6 +7,7 @@
 int kernel_run(void (*hook)(void));
 
 int fc_kread(uint64_t address, void *out, uint32_t size);       // 0 = read
+int fc_kernel_39bit(void);                                      // 1 = kernel addresses have 39 bits (A13 ... A17), 0 = 47 (M-series, iPhone 19)
 uint64_t fc_strip(uint64_t pointer);                            // removes a pointer signature
 uint64_t fc_proc(void);                                         // this process' proc
 uint64_t fc_task(void);                                         // this process' task

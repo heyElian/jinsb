@@ -52,8 +52,9 @@ static UIImage *placeholder(NSString *symbol, CGFloat side) {
 }
 @end
 
-// "GET", "UPDATE" or "OPEN" for a package, by what is installed.
+// "GET", "UPDATE" or "INSTALLED" for a package, by what is installed; "OTHER DEVICE" for one this device is not meant for.
 static NSString *package_action(NSDictionary *package) {
+    if (!rl_device_fits([package[@"only"] isKindOfClass:NSString.class] ? package[@"only"] : nil)) return @"OTHER DEVICE";
     NSDictionary *have = sources_installed_package(package[@"id"]); if (!have) return @"GET";
     return sources_compare_versions(package[@"version"], have[@"version"]) == NSOrderedDescending ? @"UPDATE" : @"INSTALLED";
 }
@@ -79,6 +80,7 @@ static void show_error(UIViewController *from, NSString *title, NSString *messag
     if (have && ![have[@"version"] isEqual:p[@"version"]]) [a addObject:@[@"已安装版本", have[@"version"] ?: @""]];
     if ([p[@"author"] isKindOfClass:NSString.class]) [a addObject:@[@"作者", p[@"author"]]];
     if ([p[@"section"] isKindOfClass:NSString.class]) [a addObject:@[@"分类", p[@"section"]]];
+    if ([p[@"only"] isEqual:@"duo"]) [a addObject:@[@"适用设备", @"iPhone Duo"]]; else if ([p[@"only"] isEqual:@"bar"]) [a addObject:@[@"适用设备", @"除 iPhone Duo 外的所有设备"]];
     [a addObject:@[@"标识符", p[@"id"] ?: @""]];
     for (NSDictionary *s in sources_all()) if ([s[@"url"] isEqualToString:p[@"source"]]) [a addObject:@[@"来源", s[@"name"] ?: @""]];
     return a;
@@ -93,8 +95,8 @@ static void show_error(UIViewController *from, NSString *title, NSString *messag
     if (ip.section == 0) {
         SourceCell *cell = [[SourceCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil]; cell.selectionStyle = UITableViewCellSelectionStyleNone;
         cell.title.text = p[@"name"]; cell.title.font = [UIFont systemFontOfSize:20 weight:UIFontWeightBold]; cell.line1.text = [p[@"author"] isKindOfClass:NSString.class] ? p[@"author"] : p[@"id"]; cell.line2.text = nil;
-        NSString *action = _busy ? @"…" : package_action(p); UIButtonConfiguration *conf = [action isEqualToString:@"INSTALLED"] ? [UIButtonConfiguration grayButtonConfiguration] : [UIButtonConfiguration filledButtonConfiguration];
-        conf.cornerStyle = UIButtonConfigurationCornerStyleCapsule; conf.title = @{@"GET":@"获取",@"UPDATE":@"更新",@"INSTALLED":@"已安装"}[action] ?: action; cell.button.configuration = conf; cell.button.enabled = !_busy && ![action isEqualToString:@"INSTALLED"];
+        NSString *action = _busy ? @"…" : package_action(p); UIButtonConfiguration *conf = [action isEqualToString:@"INSTALLED"] || [action isEqualToString:@"OTHER DEVICE"] ? [UIButtonConfiguration grayButtonConfiguration] : [UIButtonConfiguration filledButtonConfiguration];
+        conf.cornerStyle = UIButtonConfigurationCornerStyleCapsule; conf.title = @{@"GET":@"获取",@"UPDATE":@"更新",@"INSTALLED":@"已安装",@"OTHER DEVICE":@"其他设备"}[action] ?: action; cell.button.configuration = conf; cell.button.enabled = !_busy && ![action isEqualToString:@"INSTALLED"] && ![action isEqualToString:@"OTHER DEVICE"];
         cell.tapped = ^{ [me install]; };
         [cell show:p symbol:@"puzzlepiece.extension"]; return cell;
     }
@@ -150,7 +152,8 @@ static void show_error(UIViewController *from, NSString *title, NSString *messag
     cell.title.text = p[@"name"]; cell.line1.text = [NSString stringWithFormat:@"%@ · %@", [p[@"author"] isKindOfClass:NSString.class] ? p[@"author"] : p[@"id"], p[@"version"]];
     cell.line2.text = [p[@"description"] isKindOfClass:NSString.class] ? p[@"description"] : nil;
     NSString *action = package_action(p); UIButtonConfiguration *conf = [UIButtonConfiguration grayButtonConfiguration]; conf.cornerStyle = UIButtonConfigurationCornerStyleCapsule; conf.buttonSize = UIButtonConfigurationSizeSmall;
-    conf.title = [action isEqualToString:@"INSTALLED"] ? @"✓" : (@{@"GET":@"获取",@"UPDATE":@"更新"}[action] ?: action); cell.button.configuration = conf; cell.button.enabled = ![action isEqualToString:@"INSTALLED"];
+    BOOL other = [action isEqualToString:@"OTHER DEVICE"];
+    conf.title = [action isEqualToString:@"INSTALLED"] ? @"✓" : other ? ([p[@"only"] isEqualToString:@"duo"] ? @"仅 Duo" : @"不适用于 Duo") : (@{@"GET":@"获取",@"UPDATE":@"更新"}[action] ?: action); cell.button.configuration = conf; cell.button.enabled = ![action isEqualToString:@"INSTALLED"] && !other;
     __weak typeof(self) me = self; __weak SourceCell *wc = cell;
     cell.tapped = ^{ wc.button.enabled = NO; sources_install(p, ^(NSString *error) { if (error) show_error(me, @"安装失败", error); }); };
     cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator; [cell show:p symbol:@"puzzlepiece.extension"]; return cell;

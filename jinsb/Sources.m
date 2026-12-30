@@ -141,6 +141,7 @@ NSDictionary *sources_available_package(NSString *identifier) {
 void sources_install(NSDictionary *package, void (^done)(NSString *error)) {
     NSString *identifier = text(package[@"id"]); void (^finish)(NSString *) = ^(NSString *error) { changed(); dispatch_async(dispatch_get_main_queue(), ^{ if (done) done(error); }); };
     if (!valid_id(identifier)) { finish(@"The package has no usable identifier."); return; }
+    if (!rl_device_fits(text(package[@"only"]))) { finish(@"This tweak is made for another kind of device."); return; }
     void (^store)(NSDictionary *) = ^(NSDictionary *file) {
         if (![file isKindOfClass:NSDictionary.class] || !text(file[@"script"]).length) { finish(@"The package has no script."); return; }
         if (text(file[@"id"]) && ![text(file[@"id"]) isEqualToString:identifier]) { finish(@"The package file is for another tweak."); return; }

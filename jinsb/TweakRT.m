@@ -6,6 +6,7 @@
 #include <stdatomic.h>
 #import <UIKit/UIKit.h>
 #import "Bridge.h"
+#include <sys/sysctl.h>
 #import "Inject.h"
 #include <objc/runtime.h>
 #include <pthread.h>
@@ -40,11 +41,23 @@ void rl_when_app_gone(id target, SEL sel, NSUInteger arg) {
 }
 
 // Which tweaks run. Every constructor in __DATA,__rl_ctors carries the name of its tweak (tools/tweak_asm.py). The
-// launch argument "tweaks=a,b" names them for one run; else the switches of the app's "Tweaks" button count, and a
-// tweak without a switch is on - except the ones named here, which change more than they add and are off until the
-// user turns them on (Atria: its default grid re-arranges the home screen pages).
+// launch argument "tweaks=a,b" names them for one run; else the switches of the app's "Tweaks" tab count. Without a
+// switch only the tweaks named here are on: the others are made for one device (DuoMirror, Dock5) or change more
+// than they add (Atria, Cylinder), so the user turns them on.
 typedef struct { const char *name; void *fn; } tw_ctor;
-static NSString *const kTweaksOffByDefault = @" Atria ";
+static NSString *const kTweaksOnByDefault = @" 2nd NetHUD MilkyWay ";
+// Tweaks made for one kind of device. "duo": the two-display iPhone (iPhone19,4); "bar": every other device.
+static NSString *const kTweaksForDuo = @" DuoMirror Dock5 ", *const kTweaksForBar = @" ";
+int rl_device_is_duo(void) {
+    static int duo = -1; if (duo < 0) { char m[32] = {0}; size_t n = sizeof m - 1; sysctlbyname("hw.machine", m, &n, NULL, 0); duo = !strcmp(m, "iPhone19,4"); }
+    return duo;
+}
+// `only`: nil or "", "duo", "bar" (a package's field of that name, Sources.h)
+BOOL rl_device_fits(NSString *only) { return !only.length || ([only isEqualToString:@"duo"] ? rl_device_is_duo() : [only isEqualToString:@"bar"] ? !rl_device_is_duo() : YES); }
+BOOL rl_tweak_fits(NSString *name) {
+    NSString *key = [NSString stringWithFormat:@" %@ ", name];
+    return [kTweaksForDuo containsString:key] ? rl_device_is_duo() : [kTweaksForBar containsString:key] ? !rl_device_is_duo() : YES;
+}
 NSArray<NSString *> *rl_tweak_names(void) {
     unsigned long size = 0; tw_ctor *c = (tw_ctor *)getsectiondata(&_mh_execute_header, "__DATA", "__rl_ctors", &size); NSMutableArray *a = [NSMutableArray array];
     for (unsigned long i = 0; c && i < size / sizeof(tw_ctor); i++) if (c[i].name && ![a containsObject:@(c[i].name)]) [a addObject:@(c[i].name)];
@@ -52,9 +65,10 @@ NSArray<NSString *> *rl_tweak_names(void) {
 }
 BOOL rl_tweak_on(NSString *name) {
     if ([name isEqualToString:@"selftest"]) return YES;
+    if (!rl_tweak_fits(name)) return NO;
     for (NSString *arg in NSProcessInfo.processInfo.arguments) if ([arg hasPrefix:@"tweaks="]) return [[[arg substringFromIndex:7] componentsSeparatedByString:@","] containsObject:name];
     id set = [NSUserDefaults.standardUserDefaults objectForKey:[@"tweak." stringByAppendingString:name]];
-    return set ? [set boolValue] : ![kTweaksOffByDefault containsString:[NSString stringWithFormat:@" %@ ", name]];
+    return set ? [set boolValue] : [kTweaksOnByDefault containsString:[NSString stringWithFormat:@" %@ ", name]];
 }
 void rl_tweak_set(NSString *name, BOOL on) { [NSUserDefaults.standardUserDefaults setBool:on forKey:[@"tweak." stringByAppendingString:name]]; }
 
@@ -66,7 +80,7 @@ void rl_tweaks_start(void) {
         refs[i] = (__bridge void *)[RLProxy proxyForClassNamed:@(name)]; remote++; }
     tw_ctor *ctors = (tw_ctor *)getsectiondata(&_mh_execute_header, "__DATA", "__rl_ctors", &size); int nc = ctors ? (int)(size / sizeof(tw_ctor)) : 0;
     rl_log(@"[TWEAK] %d class references (%d now mean SpringBoard's classes), %d constructors", n, remote, nc);
-    for (NSString *name in rl_tweak_names()) if (!rl_tweak_on(name)) rl_log(@"[TWEAK] %@ is switched off (button \"Tweaks\", or the launch argument tweaks=name,name)", name);
+    for (NSString *name in rl_tweak_names()) if (!rl_tweak_fits(name)) rl_log(@"[TWEAK] %@ is not for this device", name); else if (!rl_tweak_on(name)) rl_log(@"[TWEAK] %@ is switched off (button \"Tweaks\", or the launch argument tweaks=name,name)", name);
     if (!g_inj_local) swizzle_file_readers();
     void (^run)(void) = ^{ for (int i = 0; i < nc; i++) { if (!ctors[i].fn || !ctors[i].name || !rl_tweak_on(@(ctors[i].name))) continue;
         void (*fn)(int, char **, char **) = ptrauth_sign_unauthenticated(ptrauth_strip(ctors[i].fn, ptrauth_key_function_pointer), ptrauth_key_function_pointer, 0);

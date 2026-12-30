@@ -53,5 +53,8 @@ void KRWExtCalibrateStores(KRWContext *context, int flavor, unsigned count,
 int64_t KRWExtUnloadDelayNS(int64_t fallback);
 NSData *_Nullable KRWExtEmbeddedTemplate(NSString *name);
 NSString *_Nullable KRWExtKernelBuild(NSString *_Nullable build);
+/// 1 = a legacy-geometry subtype-9 target takes the generic read and zero
+/// graphs instead of the native S9 ones (set before krw_init).
+FOUNDATION_EXPORT int gKRWExtGenericS9;
 
 NS_ASSUME_NONNULL_END

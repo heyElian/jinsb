@@ -27,7 +27,7 @@ A tweak is JavaScript. It runs in the app and works on SpringBoard's objects.
 | `onSwitch(on => {})` | the tweak was switched on or off in the app: put back what you changed, or apply it again |
 | `whenGone(obj, "setHidden:", 0)` | a message SpringBoard sends by itself if the app goes away (whole-number argument) |
 | `log(...)` | a line in the app's log |
-| `device` | `{ model, system, width, height, scale }` |
+| `device` | `{ model, system, width, height, scale, duo }` |
 
 Values: strings, numbers, booleans, arrays and dictionaries are copied in both directions. Other objects stay
 in SpringBoard and you hold a reference. A struct is a flat array of its numbers: a `CGRect` is
@@ -41,5 +41,7 @@ stay but only pass the call on.
 ## package.json
 
 `id` (letters, digits, `.`, `-`, `_`; it never changes), `name`, `version`, and optionally `author`,
-`description`, `section`, `prefs`. A setting is `{ "key", "title", "kind", "default" }` with `kind` one of
+`description`, `section`, `prefs`, and `only`: `"duo"` for a tweak made for the iPhone Duo, `"bar"` for one made
+for every other device (the app offers it only there; without `only` it is for all). In a script, `device.duo`
+says which kind it runs on. A setting is `{ "key", "title", "kind", "default" }` with `kind` one of
 `switch`, `slider` (`min`, `max`, `step`), `text`, `choice` (`options`), `note` (only `title`).

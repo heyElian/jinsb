@@ -4,7 +4,7 @@
   "version": "1.0",
   "author": "34306",
   "section": "Dock",
-  "description": "Removes the glass behind the dock, so the icons stand on the wallpaper.",
+  "description": "Removes the glass behind the floating dock (iPhone Duo, iPad), so the icons stand on the wallpaper.",
   "prefs": [
     {
       "key": "background",

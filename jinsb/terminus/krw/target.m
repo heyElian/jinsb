@@ -9,6 +9,8 @@ typedef struct {
     const char *sha256;
 } KRWTemplate;
 
+int gKRWExtGenericS9;   // [ext] see case 9 in KRWTargetConfigure
+
 static const KRWTemplate kReadGeneric = {
     "read_template", 65536,
     "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
@@ -260,6 +262,15 @@ BOOL KRWTargetConfigure(const KRWKernelLayout *layout,
             configured.zeroMapCount = redirectGeometry ? 2 : 1;
             read = &kReadS9;
             zero = redirectGeometry ? &kZeroRedirect : &kZeroS9;
+            // [ext] On iPhone17,1 and iPhone17,2 with 24B156 the native S9 zero
+            // graph loads to completion instead of stopping at its post-store
+            // reject ("zero64 did not reach the pinned post-store failure:
+            // loaded=1"). The caller then asks for the generic graphs, which
+            // an older engine ran on such a phone.
+            if (gKRWExtGenericS9 && legacyGeometry) {
+                read = &kReadGeneric;
+                zero = &kZeroGeneric;
+            }
             break;
         case 10:
         case 11:

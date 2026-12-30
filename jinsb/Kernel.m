@@ -15,7 +15,26 @@ uint64_t fc_strip(uint64_t pointer) {
     register uint64_t x0 __asm__("x0") = pointer; __asm__(".long 0xdac147e0" : "+r"(x0));      // xpacd x0
     return x0;
 }
-int fc_kread(uint64_t address, void *out, uint32_t size) { return krw_kreadbuf(address, out, size) == KRWStatusOK ? 0 : -1; }
+// A read of an address that is not kernel memory is a panic ("kaddr not in kernel"), and an address is only as good
+// as the structure offset or pointer decoding it came from. On kernels with 39-bit addresses (A13 ... A17: the image
+// at 0xfffffff0..., the zone map 24 to 64 GB wide) nothing is read outside the image and 96 GB around this app's
+// own proc; a wrongly decoded pointer there is 256 GB off. Kernels with 47-bit addresses spread their heap over
+// hundreds of GB, so there only the address range itself is checked.
+static uint64_t gHeapAnchor;
+int fc_kernel_39bit(void) { return (gInfo.kernelBase >> 40) == 0xffffff; }
+static int addr_ok(uint64_t a) {
+    uint64_t v = a | 0xff00000000000000ull, base = gInfo.kernelBase | 0xff00000000000000ull, heap = gHeapAnchor | 0xff00000000000000ull;
+    if (v >= base - 0x4000000ull && v < base + 0x10000000ull) return 1;
+    if (fc_kernel_39bit() && gHeapAnchor) return (v > heap ? v - heap : heap - v) < (96ull << 30);       // (a sum would wrap: the heap is near the top)
+    return v >= 0xfffffe0000000000ull && v < 0xfffffffffffff000ull;
+}
+int fc_kread(uint64_t address, void *out, uint32_t size) {
+    if (!addr_ok(address) || !addr_ok(address + size - 1)) {
+        static int said; if (said++ < 4) L(@"[K] read of 0x%llx refused: not an address of kernel memory", address);
+        return -1;
+    }
+    return krw_kreadbuf(address, out, size) == KRWStatusOK ? 0 : -1;
+}
 static int kptr(uint64_t p) { uint64_t u = p | 0x0f00000000000000ull; return u >= 0xfffffe0000000000ull && u < 0xfffffffffffff000ull; }
 
 int fc_kwrite64(const char *what, uint64_t address, uint64_t value, int live) {
@@ -39,6 +58,7 @@ int fc_kwrite64(const char *what, uint64_t address, uint64_t value, int live) {
 static uint64_t find_proc(void) {
     uint64_t p = 0; int32_t self = getpid();
     if (fc_kread(gLayout.allproc + gInfo.kernelSlide, &p, 8)) return 0;
+    if (kptr(fc_strip(p))) gHeapAnchor = fc_strip(p);
     for (int i = 0; i < 4096 && (p = fc_strip(p)) && kptr(p); i++) {
         uint64_t next = 0; int32_t pid = -1;
         if (fc_kread(p, &next, 8) || fc_kread(p + gLayout.procPidOffset, &pid, 4)) return 0;
@@ -51,14 +71,32 @@ uint64_t fc_proc(void) { return gProc; }
 uint64_t fc_task(void) { return gTask; }
 
 int kernel_run(void (*hook)(void)) {
-    krw_log_block_t logger = ^(NSString *line) { if ([NSProcessInfo.processInfo.arguments containsObject:@"klog"]) app_log([NSString stringWithFormat:@"[K] %6.2f %@", CFAbsoluteTimeGetCurrent() - gT0, line].UTF8String); };
+    // The engine's own log: shown as it comes with the launch argument "klog"; else its last lines are kept and
+    // shown when the session fails, so that a report of a failure carries them.
+    static NSMutableArray<NSString *> *tail; static dispatch_once_t once; dispatch_once(&once, ^{ tail = [NSMutableArray array]; });
+    @synchronized (tail) { [tail removeAllObjects]; }
+    BOOL live = [NSProcessInfo.processInfo.arguments containsObject:@"klog"];
+    krw_log_block_t logger = ^(NSString *line) {
+        if ([line hasPrefix:@"KASLR DISCLOSURE"]) return;
+        NSString *text = [NSString stringWithFormat:@"[K] %6.2f %@", CFAbsoluteTimeGetCurrent() - gT0, line];
+        if (live) app_log(text.UTF8String); else @synchronized (tail) { [tail addObject:text]; if (tail.count > 30) [tail removeObjectAtIndex:0]; }
+    };
     double t0 = CFAbsoluteTimeGetCurrent(); int rc = -1; gT0 = t0;
     // A session must be closed by the process that opened it: the fast read path stays redirected otherwise, and the
     // next session hangs until a reboot. Ask for background time so that leaving the app does not suspend it half-way.
     UIApplication *app = UIApplication.sharedApplication; __block UIBackgroundTaskIdentifier task = UIBackgroundTaskInvalid;
     task = [app beginBackgroundTaskWithName:@"kernel session" expirationHandler:^{ app_log("[K] background time is over while the kernel session is open"); [app endBackgroundTask:task]; task = UIBackgroundTaskInvalid; }];
+    // The plan that worked on this device before is kept (see gKRWExtGenericS9).
+    NSUserDefaults *ud = NSUserDefaults.standardUserDefaults; gKRWExtGenericS9 = [ud boolForKey:@"krw.genericS9"];
     int s = krw_init(logger);
-    if (s != KRWStatusOK) { L(@"[K] RESULT: kernel read/write not available (%d): %@", s, krw_last_error()); return -1; }
+    if (s != KRWStatusOK && !gKRWExtGenericS9 && [krw_last_error() containsString:@"did not reach the pinned post-store failure: loaded=1"]) {
+        L(@"[K] the native zero model loaded completely on this device (%@): trying the generic models", krw_last_error());
+        gKRWExtGenericS9 = 1; s = krw_init(logger);
+        if (s == KRWStatusOK) [ud setBool:YES forKey:@"krw.genericS9"]; else gKRWExtGenericS9 = 0;
+    }
+    if (s != KRWStatusOK) {
+        NSArray *lines; @synchronized (tail) { lines = [tail copy]; } for (NSString *line in lines) app_log(line.UTF8String);
+        L(@"[K] RESULT: kernel read/write not available (%d): %@", s, krw_last_error()); return -1; }
     gInfo = krw_info(); gSocket = krw_ext_socket_carrier();
     L(@"[K] %.1f s: kernel read/write ready (slide 0x%llx, %s carrier)", CFAbsoluteTimeGetCurrent() - t0, gInfo.kernelSlide, gSocket ? "socket" : "ANE");
     do {

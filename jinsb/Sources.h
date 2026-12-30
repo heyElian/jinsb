@@ -2,7 +2,7 @@
 //
 //  A source is a folder on a web server:
 //      repo.json                 { "name", "description", "icon", "packages": [ package, ... ] }
-//      a package                 { "id", "name", "version", "author", "description", "section", "icon",
+//      a package                 { "id", "name", "version", "author", "description", "section", "icon", "only" ("duo" / "bar"),
 //                                  "file": "packages/<id>-<version>.json", "sha256": "<of that file>" }
 //      the package file          the same fields, with "script" (the tweak's JavaScript, Script.m) and "prefs"
 //  "icon" and "file" are relative to repo.json. A package can also carry "script" and "prefs" in repo.json itself

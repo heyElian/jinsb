@@ -18,15 +18,15 @@ iOS 27.0 - 27.2.1.
 | 2nd | date under the status bar clock |
 | MilkyWay | apps in floating windows, opened by a long press in the app switcher |
 | Atria | home screen layout; off by default |
-| Dock5 | five icons in the iPhone Duo's dock |
-| DuoMirror | the iPhone Duo for the left hand: dock on the left edge, and Reachability |
+| Dock5 | five icons in the dock; iPhone Duo only |
+| DuoMirror | for the left hand: dock on the left edge, and Reachability; iPhone Duo only |
 | Cylinder | page effects on the home screen |
 
 ## Tweaks in the built-in source
 
 | tweak | what it does |
 |---|---|
-| ClearDock | removes the glass behind the dock |
+| ClearDock | removes the glass behind the floating dock (iPhone Duo, iPad) |
 | LabelFade | fades or hides the names under the icons |
 | NoPageDots | hides the page dots |
 
@@ -35,6 +35,7 @@ A source of your own: `source_template/`.
 ## Build
 
     TEAM=<team id> BID=<bundle id> ./build.sh
+    tools/make_fat.sh build/Build/Products/Debug-iphoneos/jinsb.app out     # one app for every device
 
 ## Licence
 

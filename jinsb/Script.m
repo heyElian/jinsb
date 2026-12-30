@@ -10,7 +10,7 @@
 //    onSwitch(on => ...)                   the tweak's switch in the Tweaks tab went on or off
 //    whenGone(obj, "setHidden:", 0)        a message SpringBoard sends itself when this app is gone
 //    log(...)                              the app's log
-//    device                                { model, system, width, height, scale }
+//    device                                { model, system, width, height, scale, duo }
 //  Values: objects of SpringBoard are wrapped; strings, numbers, arrays and dictionaries are copied; a struct is a flat
 //  array of its numbers (a CGRect is [x, y, width, height]).
 #import "Script.h"
@@ -337,7 +337,7 @@ static ScriptTweak *make_tweak(NSString *identifier) {
         dispatch_resume(timer); [t.keep addObject:timer];
         return [JSValue valueWithObject:^{ dispatch_source_cancel(timer); } inContext:cc]; };
     struct utsname u; uname(&u); CGRect b = UIScreen.mainScreen.bounds;
-    c[@"device"] = @{ @"model": @(u.machine), @"system": UIDevice.currentDevice.systemVersion ?: @"", @"width": @(b.size.width), @"height": @(b.size.height), @"scale": @(UIScreen.mainScreen.scale) };
+    c[@"device"] = @{ @"model": @(u.machine), @"system": UIDevice.currentDevice.systemVersion ?: @"", @"width": @(b.size.width), @"height": @(b.size.height), @"scale": @(UIScreen.mainScreen.scale), @"duo": rl_device_is_duo() ? @YES : @NO };
     [c evaluateScript:kPrelude];
     return tw;
 }
@@ -352,9 +352,12 @@ static BOOL start(NSString *identifier, NSString *script) {
     return YES;
 }
 
-BOOL script_start(NSString *identifier) { NSDictionary *p = sources_installed_package(identifier); return p ? start(identifier, p[@"script"]) : NO; }
+BOOL script_start(NSString *identifier) { NSDictionary *p = sources_installed_package(identifier); return p && rl_device_fits(p[@"only"]) ? start(identifier, p[@"script"]) : NO; }
 void script_start_all(void) {
-    for (NSDictionary *p in sources_installed()) if (rl_tweak_on(p[@"id"])) start(p[@"id"], p[@"script"]);
+    for (NSDictionary *p in sources_installed()) {
+        if (!rl_device_fits(p[@"only"])) rl_log(@"[JS %@] is not for this device", p[@"id"]);
+        else if (rl_tweak_on(p[@"id"])) start(p[@"id"], p[@"script"]);
+    }
 }
 void script_set_active(NSString *identifier, BOOL active) {
     once(); ScriptTweak *tw; @synchronized (gTweaks) { tw = gTweaks[identifier]; }
