@@ -510,7 +510,10 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     NSData *data = url ? [NSData dataWithContentsOfURL:url] : nil;
     // [ext] An injected dylib has no bundle resources: the models are linked
     // into its __HWX segment instead.
-    if (!data) data = KRWExtEmbeddedTemplate(name);
+    // The same copy is used when the file is there but not the original: some
+    // signing tools rewrite or drop these files, which look like Mach-Os.
+    if (!data || data.length != length || ![SHA256(data) isEqualToString:expectedSHA])
+        data = KRWExtEmbeddedTemplate(name);
     if (!data || data.length != length || ![SHA256(data) isEqualToString:expectedSHA]) {
         [self fail:[NSString stringWithFormat:@"template %@ identity mismatch", name]
               code:10 error:error];

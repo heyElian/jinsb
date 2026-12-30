@@ -1,6 +1,8 @@
 //  Prefs.h - preferences of the tweaks (Prefs.m) and the tab that edits them (PrefsUI.m).
 #import <UIKit/UIKit.h>
 
+#define T(s) NSLocalizedString(s, nil)        // <language>.lproj/Localizable.strings; the English text is the key
+
 typedef NS_ENUM(NSInteger, PrefKind) { PrefSwitch, PrefSlider, PrefText, PrefChoice, PrefNote };
 
 // rows of a tweak: @{ key, title, kind, default, min, max, step, options }; nil = the tweak has no settings

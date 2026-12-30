@@ -101,8 +101,8 @@ NSString *sources_add(NSString *url) {
     load(); url = [url stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
     if (url.length && ![url containsString:@"://"]) url = [@"https://" stringByAppendingString:url];
     NSURL *u = [NSURL URLWithString:url];
-    if (!u.host.length || !([u.scheme isEqualToString:@"https"] || [u.scheme isEqualToString:@"http"])) return @"That is not a web address.";
-    @synchronized (gLock) { for (NSDictionary *s in gSources) if ([s[@"url"] isEqualToString:url]) return @"That source is already in the list.";
+    if (!u.host.length || !([u.scheme isEqualToString:@"https"] || [u.scheme isEqualToString:@"http"])) return T(@"That is not a web address.");
+    @synchronized (gLock) { for (NSDictionary *s in gSources) if ([s[@"url"] isEqualToString:url]) return T(@"That source is already in the list.");
         [gSources addObject:[@{ @"url": url, @"name": u.host, @"packages": @[] } mutableCopy]]; }
     save_list(); changed(); fetch(url, nil);
     return nil;
@@ -140,15 +140,15 @@ NSDictionary *sources_available_package(NSString *identifier) {
 }
 void sources_install(NSDictionary *package, void (^done)(NSString *error)) {
     NSString *identifier = text(package[@"id"]); void (^finish)(NSString *) = ^(NSString *error) { changed(); dispatch_async(dispatch_get_main_queue(), ^{ if (done) done(error); }); };
-    if (!valid_id(identifier)) { finish(@"The package has no usable identifier."); return; }
-    if (!rl_device_fits(text(package[@"only"]))) { finish(@"This tweak is made for another kind of device."); return; }
+    if (!valid_id(identifier)) { finish(T(@"The package has no usable identifier.")); return; }
+    if (!rl_device_fits(text(package[@"only"]))) { finish(T(@"This tweak is made for another kind of device.")); return; }
     void (^store)(NSDictionary *) = ^(NSDictionary *file) {
-        if (![file isKindOfClass:NSDictionary.class] || !text(file[@"script"]).length) { finish(@"The package has no script."); return; }
-        if (text(file[@"id"]) && ![text(file[@"id"]) isEqualToString:identifier]) { finish(@"The package file is for another tweak."); return; }
+        if (![file isKindOfClass:NSDictionary.class] || !text(file[@"script"]).length) { finish(T(@"The package has no script.")); return; }
+        if (text(file[@"id"]) && ![text(file[@"id"]) isEqualToString:identifier]) { finish(T(@"The package file is for another tweak.")); return; }
         NSMutableDictionary *m = [package mutableCopy]; [m addEntriesFromDictionary:file]; m[@"id"] = identifier; m[@"installed"] = @(NSDate.date.timeIntervalSince1970);
         // the icon stays with the package, so that it shows without its source
         NSData *json = [NSJSONSerialization dataWithJSONObject:m options:0 error:nil];
-        if (!json || ![json writeToFile:installed_path(identifier) atomically:YES]) { finish(@"The package could not be saved."); return; }
+        if (!json || ![json writeToFile:installed_path(identifier) atomically:YES]) { finish(T(@"The package could not be saved.")); return; }
         rl_tweak_set(identifier, YES); rl_log(@"[SOURCES] installed %@ %@", identifier, m[@"version"]);
         if (g_rl_ready) dispatch_async(rl_tweak_queue(), ^{ if (!script_is_running(identifier)) script_start(identifier); });
         finish(nil);
@@ -156,11 +156,11 @@ void sources_install(NSDictionary *package, void (^done)(NSString *error)) {
     if (text(package[@"script"]).length) { store(package); return; }
     NSString *file = text(package[@"file"]), *source = text(package[@"source"]); NSURL *base = index_url(source);
     NSURL *url = file && base ? [NSURL URLWithString:file relativeToURL:base] : nil;
-    if (!url) { finish(@"The source does not say where the package is."); return; }
+    if (!url) { finish(T(@"The source does not say where the package is.")); return; }
     get(url.absoluteURL, kMaxPackage, ^(NSData *data, NSString *error) {
-        if (!data) { finish([NSString stringWithFormat:@"The package could not be downloaded: %@.", error]); return; }
+        if (!data) { finish([NSString stringWithFormat:T(@"The package could not be downloaded: %@."), error]); return; }
         NSString *want = text(package[@"sha256"]).lowercaseString;
-        if (want.length && ![want isEqualToString:sha256(data)]) { finish(@"The downloaded package is not the one the source lists (checksum mismatch)."); return; }
+        if (want.length && ![want isEqualToString:sha256(data)]) { finish(T(@"The downloaded package is not the one the source lists (checksum mismatch).")); return; }
         store([NSJSONSerialization JSONObjectWithData:data options:0 error:nil]);
     });
 }

@@ -96,7 +96,9 @@ int kernel_run(void (*hook)(void)) {
     }
     if (s != KRWStatusOK) {
         NSArray *lines; @synchronized (tail) { lines = [tail copy]; } for (NSString *line in lines) app_log(line.UTF8String);
-        L(@"[K] RESULT: kernel read/write not available (%d): %@", s, krw_last_error()); return -1; }
+        L(@"[K] RESULT: kernel read/write not available (%d): %@", s, krw_last_error());
+        if (task != UIBackgroundTaskInvalid) [app endBackgroundTask:task];
+        return -1; }
     gInfo = krw_info(); gSocket = krw_ext_socket_carrier();
     L(@"[K] %.1f s: kernel read/write ready (slide 0x%llx, %s carrier)", CFAbsoluteTimeGetCurrent() - t0, gInfo.kernelSlide, gSocket ? "socket" : "ANE");
     do {
