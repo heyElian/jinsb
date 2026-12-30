@@ -5,9 +5,15 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select Xcode 26.5
+        run: |
+          ls /Applications | grep -i xcode
+          sudo xcode-select -s /Applications/Xcode_26.5.app
+          xcodebuild -version
 
       - name: Generate built-in source
         run: python3 tools/make_source.py source --inline jinsb/default_source.json
