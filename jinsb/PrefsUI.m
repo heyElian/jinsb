@@ -103,7 +103,18 @@ static NSString *number_text(double v, double step) { return step >= 1 ? [NSStri
     NSDictionary *package = ip.section ? _installed[ip.row] : nil; NSString *name = package ? package[@"id"] : _names[ip.row]; BOOL settings = prefs_schema(name).count > 0;
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
     cell.textLabel.text = package ? (package[@"name"] ?: name) : name;
-    cell.detailTextLabel.text = package ? [NSString stringWithFormat:@"%@%@", package[@"version"] ?: @"", settings ? [@" · " stringByAppendingString:T(@"Settings")] : @""] : settings ? T(@"Settings") : nil; cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
+    // one-line description under the name (translated through the strings table), then the settings hint
+    static NSDictionary *about; static dispatch_once_t once; dispatch_once(&once, ^{ about = @{
+        @"2nd": @"Date under the status bar clock", @"Atria": @"Home screen layout", @"Cylinder": @"Page effects on the home screen",
+        @"MilkyWay": @"Apps in floating windows, long-press in the app switcher", @"NetHUD": @"Upload and download speed in the status bar",
+        @"Dock5": @"Five icons in the dock", @"DuoMirror": @"Dock on the left edge, and Reachability" }; });
+    NSString *desc = package ? (package[@"description"] ? T(package[@"description"]) : nil) : (about[name] ? T(about[name]) : nil);
+    NSMutableArray *parts = [NSMutableArray array];
+    if (desc.length) [parts addObject:desc];
+    if (package && [package[@"version"] length]) [parts addObject:package[@"version"]];
+    if (settings) [parts addObject:T(@"Settings")];
+    cell.detailTextLabel.text = parts.count ? [parts componentsJoinedByString:@" · "] : nil;
+    cell.detailTextLabel.numberOfLines = 0; cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
     cell.selectionStyle = settings ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
     if (package) { cell.imageView.image = [UIImage systemImageNamed:@"puzzlepiece.extension"]; __weak UITableViewCell *weak = cell; NSString *shown = cell.textLabel.text;
         sources_icon(package, ^(UIImage *image) { UITableViewCell *c = weak; if (!image || ![c.textLabel.text isEqualToString:shown]) return;

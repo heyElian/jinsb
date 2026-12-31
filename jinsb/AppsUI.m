@@ -43,7 +43,13 @@ static UIImage *app_icon(NSString *bundle, void (^later)(UIImage *)) {
         cell.textLabel.text = _busy ? T(@"Injecting…") : on ? T(@"Open") : T(@"Inject"); cell.textLabel.textColor = _busy ? UIColor.secondaryLabelColor : self.view.tintColor; return cell; }
     if (!_tweaks.count) { cell.textLabel.text = T(@"No tweak for this app is installed"); cell.textLabel.textColor = UIColor.secondaryLabelColor; cell.selectionStyle = UITableViewCellSelectionStyleNone; return cell; }
     NSDictionary *p = _tweaks[ip.row]; NSString *identifier = p[@"id"]; BOOL settings = prefs_schema(identifier).count > 0;
-    cell.textLabel.text = p[@"name"] ?: identifier; cell.detailTextLabel.text = [NSString stringWithFormat:@"%@%@", p[@"version"] ?: @"", settings ? [@" · " stringByAppendingString:T(@"Settings")] : @""]; cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
+    cell.textLabel.text = p[@"name"] ?: identifier;
+    NSMutableArray *parts = [NSMutableArray array];
+    if ([p[@"description"] length]) [parts addObject:T(p[@"description"])];
+    if ([p[@"version"] length]) [parts addObject:p[@"version"]];
+    if (settings) [parts addObject:T(@"Settings")];
+    cell.detailTextLabel.text = parts.count ? [parts componentsJoinedByString:@" · "] : nil;
+    cell.detailTextLabel.numberOfLines = 0; cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
     cell.selectionStyle = settings ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
     UISwitch *sw = [UISwitch new]; sw.on = rl_tweak_on(identifier);
     [sw addAction:[UIAction actionWithHandler:^(UIAction *a) { BOOL on = ((UISwitch *)a.sender).on; rl_tweak_set(identifier, on);

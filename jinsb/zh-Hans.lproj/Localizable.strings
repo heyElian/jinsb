@@ -300,3 +300,19 @@
 "[TWEAK] class %s: its superclass %s does not exist in SpringBoard" = "[TWEAK] 类 %s：其父类 %s 在 SpringBoard 中不存在";
 "[TWEAK] exception in a constructor of %s: %@" = "[TWEAK] %s 构造器异常：%@";
 "[TWEAK] launch argument \"notweaks\": constructors not run" = "[TWEAK] 启动参数 \"notweaks\"：不运行构造器";
+
+/* tweak descriptions under the names in the Tweaks and Apps tabs */
+"Date under the status bar clock" = "状态栏时钟下方显示日期";
+"Home screen layout" = "自定义主屏幕图标布局";
+"Page effects on the home screen" = "主屏幕翻页特效";
+"Apps in floating windows, long-press in the app switcher" = "应用悬浮窗口，在多任务界面长按打开";
+"Upload and download speed in the status bar" = "状态栏显示上传下载网速";
+"Five icons in the dock" = "Dock 放五个图标";
+"Dock on the left edge, and Reachability" = "Dock 移到左侧，带单手模式";
+"Removes the glass behind the floating dock (iPhone Duo, iPad), so the icons stand on the wallpaper." = "去掉悬浮 Dock 的玻璃背景，图标直接落在壁纸上";
+"An example of a tweak for an app: watch stories without being seen, no jump to the next story, no ads in the feed, Reels, stories and videos, no shop and Messenger cards, tabs you do not use hidden." = "匿名看快拍、去信息流和 Reels 广告、隐藏不用的标签页";
+"Fades the names under the home screen icons, down to hidden." = "淡化或隐藏主屏幕图标下的名称";
+"Hides the page dots of the home screen." = "隐藏主屏幕页面小圆点";
+"No ads in the For You feed." = "推荐流去广告";
+"No promoted posts in the timelines, search and replies." = "时间线、搜索和回复去推广帖";
+"No ads before and inside videos, none in the feed and in search, playback in the background." = "视频和信息流去广告，支持后台播放";
