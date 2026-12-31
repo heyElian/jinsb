@@ -44,7 +44,7 @@ extern kern_return_t bootstrap_look_up(mach_port_t bp, const char *name, mach_po
 #include <mach-o/loader.h>
 #include <sys/sysctl.h>
 extern mach_port_t bootstrap_port;
-static void L(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:f arguments:ap]; va_end(ap); 
+static void L(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:NSLocalizedString(f, nil) arguments:ap]; va_end(ap); 
 #ifdef RL_APP_ENGINE
     s = [s stringByReplacingOccurrencesOfString:@"SpringBoard" withString:@"the app"];
 #endif

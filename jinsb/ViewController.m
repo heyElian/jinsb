@@ -20,6 +20,7 @@ NSString *const AppLogDidChange = @"AppLogDidChange";
 static NSMutableString *gLog; static FILE *gLogFile;
 static NSString *Docs(void) { return NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject; }
 void app_log(const char *line) {
+    NSString *tr = NSLocalizedString(@(line), nil); if (![tr isEqualToString:@(line)]) line = tr.UTF8String;
     static dispatch_once_t once; dispatch_once(&once, ^{ gLog = [NSMutableString string]; });
     static pthread_mutex_t fl = PTHREAD_MUTEX_INITIALIZER; pthread_mutex_lock(&fl);
     if (gLogFile && ftell(gLogFile) > LOG_MAX) { fclose(gLogFile); gLogFile = NULL; }

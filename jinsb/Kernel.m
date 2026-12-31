@@ -7,7 +7,7 @@
 
 extern void app_log(const char *line);
 extern int64_t sandbox_extension_consume(const char *token);
-static void L(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:f arguments:ap]; va_end(ap); app_log(s.UTF8String); }
+static void L(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:NSLocalizedString(f, nil) arguments:ap]; va_end(ap); app_log(s.UTF8String); }
 
 static KRWProcessLayout gLayout; static KRWInfo gInfo; static uint64_t gProc, gTask; static int gBulk, gSocket; static double gT0;
 

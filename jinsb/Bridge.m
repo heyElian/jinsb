@@ -32,7 +32,7 @@
 #include <mach-o/ldsyms.h>
 
 extern void app_log(const char *line);
-void rl_log(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:f arguments:ap]; va_end(ap);
+void rl_log(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:NSLocalizedString(f, nil) arguments:ap]; va_end(ap);
 #ifdef RL_APP_ENGINE
     s = [NSString stringWithFormat:@"(%@) %@", inj_target_bundle(), [s stringByReplacingOccurrencesOfString:@"SpringBoard" withString:@"the app"]];
 #endif
