@@ -171,10 +171,18 @@
     // -currentIconListViewIfSinglePage will return nil if not in single page mode, thus reading our global config
     NSString *key = [self _adjustedKeyForCurrentOrientation];
     SBIconListView *list = [[ARIEditManager sharedInstance] currentIconListViewIfSinglePage];
-    if([manager floatValueForKey:key forListView:list] != value) {
-        [manager setValue:@(value) forKey:key forListView:list];
-        [manager updateLayoutForEditing:YES];
-    }
+    if([manager floatValueForKey:key forListView:list] == value) return;
+    [manager setValue:@(value) forKey:key forListView:list];
+
+    // jinsb: a layout of every page takes longer than the time between two steps of a drag. The value is kept at once,
+    // the layout runs one at a time and uses the value there is by then.
+    if(self.updatePending) return;
+    self.updatePending = YES;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 0.05 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        self.updatePending = NO;
+        if([ARIEditManager sharedInstance].editingLocation) [manager updateLayoutForEditing:!slider.isTracking];
+        else [manager updateLayoutForRoot:YES forDock:YES animated:NO];      // the editor was closed in the meantime
+    });
 }
 
 - (void)sliderDidBegin:(UISlider *)slider {

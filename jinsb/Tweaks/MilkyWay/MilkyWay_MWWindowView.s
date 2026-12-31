@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 3
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__text,regular,pure_instructions
@@ -1051,55 +1051,57 @@ LBB0_2:
 	.cfi_offset b11, -96
 	mov	x21, x4
 	mov	x20, x3
-	mov	x19, x2
-	mov	x22, x0
+	mov	x23, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 	mov	x0, x20
 	bl	_objc_retain
+	mov	x20, x0
 	mov	x0, x21
 	bl	_objc_retain
+	mov	x22, x0
 Lloh151:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_@PAGE
 Lloh152:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_@PAGEOFF]
-	mov	x0, x22
+	mov	x0, x23
 	bl	_objc_msgSend
-	mov	x22, x0
+	mov	x21, x0
 	cbz	x0, LBB1_2
 ; %bb.1:
 Lloh153:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.139@PAGE
 Lloh154:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.139@PAGEOFF]
-	mov	x0, x22
+	mov	x0, x21
 	mov	x2, x20
 	bl	_objc_msgSend
 Lloh155:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.141@PAGE
 Lloh156:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.141@PAGEOFF]
-	mov	x0, x22
+	mov	x0, x21
 	mov	x2, x19
 	bl	_objc_msgSend
 Lloh157:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.143@PAGE
 Lloh158:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.143@PAGEOFF]
-	mov	x0, x22
-	mov	x2, x21
+	mov	x0, x21
+	mov	x2, x22
 	bl	_objc_msgSend
 Lloh159:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.145@PAGE
 Lloh160:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.145@PAGEOFF]
-	mov	x0, x22
+	mov	x0, x21
 	bl	_objc_msgSend
 Lloh161:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.147@PAGE
 Lloh162:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.147@PAGEOFF]
-	mov	x0, x22
+	mov	x0, x21
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
@@ -1116,7 +1118,7 @@ Lloh165:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.149@PAGE
 Lloh166:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.149@PAGEOFF]
-	mov	x0, x22
+	mov	x0, x21
 	bl	_objc_msgSend
 	mov.16b	v8, v2
 	mov.16b	v9, v3
@@ -1144,7 +1146,7 @@ Lloh173:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.151@PAGE
 Lloh174:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.151@PAGEOFF]
-	mov	x0, x22
+	mov	x0, x21
 	bl	_objc_msgSend
 Lloh175:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.6@PAGE
@@ -1159,20 +1161,20 @@ Lloh176:
 	mov	x8, #4636737291354636288        ; =0x4059000000000000
 	fmov	d1, x8
 	movi.2d	v0, #0000000000000000
-	mov	x0, x22
+	mov	x0, x21
 	bl	_objc_msgSend
-	mov	x0, x22
+	mov	x0, x21
 	bl	_objc_retain
 LBB1_2:
-	mov	x0, x21
+	mov	x0, x22
 	bl	_objc_release
 	mov	x0, x20
 	bl	_objc_release
 	mov	x0, x19
 	bl	_objc_release
-	mov	x0, x22
+	mov	x0, x21
 	bl	_objc_release
-	mov	x0, x22
+	mov	x0, x21
 	ldp	x29, x30, [sp, #80]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp, #64]             ; 16-byte Folded Reload
 	ldp	x22, x21, [sp, #48]             ; 16-byte Folded Reload
@@ -3421,8 +3423,7 @@ LBB7_27:                                ;   Parent Loop BB7_26 Depth=1
 	bl	_objc_enumerationMutation
 LBB7_29:                                ;   in Loop: Header=BB7_27 Depth=2
 	ldr	x8, [sp, #104]
-	add	x8, x8, x26, lsl #3
-	ldr	x0, [x8]
+	ldr	x0, [x8, x26, lsl #3]
 	movi.2d	v0, #0000000000000000
 	movi.2d	v1, #0000000000000000
 	mov	x1, x23
@@ -3430,7 +3431,7 @@ LBB7_29:                                ;   in Loop: Header=BB7_27 Depth=2
 	mov.16b	v3, v9
 	bl	_objc_msgSend
 	add	x26, x26, #1
-	cmp	x22, x26
+	subs	x22, x22, #1
 	b.ne	LBB7_27
 ; %bb.30:                               ;   in Loop: Header=BB7_26 Depth=1
 	add	x2, sp, #96
@@ -3732,7 +3733,7 @@ lCPI9_0:
 	stp	x20, x19, [sp, #80]             ; 16-byte Folded Spill
 	stp	x29, x30, [sp, #96]             ; 16-byte Folded Spill
 	add	x29, sp, #96
-	sub	sp, sp, #736
+	sub	sp, sp, #752
 	.cfi_def_cfa w29, 16
 	.cfi_offset w30, -8
 	.cfi_offset w29, -16
@@ -3777,8 +3778,8 @@ Lloh391:
 	cbz	x20, LBB9_35
 ; %bb.2:
 	movi.2d	v0, #0000000000000000
-	stp	q0, q0, [sp, #304]
-	stp	q0, q0, [sp, #272]
+	stp	q0, q0, [sp, #320]
+	stp	q0, q0, [sp, #288]
 Lloh392:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.226@PAGE
 Lloh393:
@@ -3793,7 +3794,7 @@ Lloh394:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.234@PAGE
 Lloh395:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.234@PAGEOFF]
-	str	x1, [sp, #88]                   ; 8-byte Folded Spill
+	str	x1, [sp, #96]                   ; 8-byte Folded Spill
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
@@ -3804,7 +3805,7 @@ Lloh396:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.236@PAGE
 Lloh397:
 	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.236@PAGEOFF]
-	add	x2, sp, #272
+	add	x2, sp, #288
 	sub	x3, x29, #240
 	mov	x0, x23
 	mov	x1, x22
@@ -3813,7 +3814,7 @@ Lloh397:
 	cbz	x0, LBB9_9
 ; %bb.3:
 	mov	x24, x0
-	ldr	x8, [sp, #288]
+	ldr	x8, [sp, #304]
 	ldr	x19, [x8]
 	adrp	x26, _OBJC_SELECTOR_REFERENCES_.248@PAGE
 LBB9_4:                                 ; =>This Loop Header: Depth=1
@@ -3822,7 +3823,7 @@ LBB9_4:                                 ; =>This Loop Header: Depth=1
 	ldr	x25, [x26, _OBJC_SELECTOR_REFERENCES_.248@PAGEOFF]
 LBB9_5:                                 ;   Parent Loop BB9_4 Depth=1
                                         ; =>  This Inner Loop Header: Depth=2
-	ldr	x8, [sp, #288]
+	ldr	x8, [sp, #304]
 	ldr	x8, [x8]
 	cmp	x8, x19
 	b.eq	LBB9_7
@@ -3830,16 +3831,15 @@ LBB9_5:                                 ;   Parent Loop BB9_4 Depth=1
 	mov	x0, x23
 	bl	_objc_enumerationMutation
 LBB9_7:                                 ;   in Loop: Header=BB9_5 Depth=2
-	ldr	x8, [sp, #280]
-	add	x8, x8, x20, lsl #3
-	ldr	x0, [x8]
+	ldr	x8, [sp, #296]
+	ldr	x0, [x8, x20, lsl #3]
 	mov	x1, x25
 	bl	_objc_msgSend
 	add	x20, x20, #1
-	cmp	x24, x20
+	subs	x24, x24, #1
 	b.ne	LBB9_5
 ; %bb.8:                                ;   in Loop: Header=BB9_4 Depth=1
-	add	x2, sp, #272
+	add	x2, sp, #288
 	sub	x3, x29, #240
 	mov	x0, x23
 	mov	x1, x22
@@ -3900,32 +3900,33 @@ Lloh401:
 Lloh402:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.254@PAGE
 Lloh403:
-	ldr	x26, [x8, _OBJC_SELECTOR_REFERENCES_.254@PAGEOFF]
-	mov	x1, x26
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.254@PAGEOFF]
+	str	x1, [sp, #88]                   ; 8-byte Folded Spill
 	bl	_objc_opt_respondsToSelector
 	mov	x23, x0
 	mov	x0, x21
 	bl	_objc_release
 	tbz	w23, #0, LBB9_34
 ; %bb.12:
-	str	x19, [sp]                       ; 8-byte Folded Spill
+	stp	x20, x19, [sp, #8]              ; 16-byte Folded Spill
 	movi.2d	v0, #0000000000000000
-	stp	q0, q0, [sp, #240]
-	stp	q0, q0, [sp, #208]
+	stp	q0, q0, [sp, #256]
+	stp	q0, q0, [sp, #224]
 	mov	x0, x20
 	bl	_objc_retain
-	add	x2, sp, #208
-	add	x3, sp, #464
-	mov	x0, x20
+	add	x2, sp, #224
+	add	x3, sp, #480
+	str	x0, [sp, #120]                  ; 8-byte Folded Spill
 	mov	x1, x22
 	mov	w4, #16                         ; =0x10
 	bl	_objc_msgSend
-	str	x0, [sp, #136]                  ; 8-byte Folded Spill
+	ldr	x20, [sp, #88]                  ; 8-byte Folded Reload
+	str	x0, [sp, #152]                  ; 8-byte Folded Spill
 	cbz	x0, LBB9_33
 ; %bb.13:
-	ldr	x8, [sp, #224]
+	ldr	x8, [sp, #240]
 	ldr	x8, [x8]
-	str	x8, [sp, #128]                  ; 8-byte Folded Spill
+	str	x8, [sp, #144]                  ; 8-byte Folded Spill
 Lloh404:
 	adrp	x8, _UIWindowLevelAlert@GOTPAGE
 Lloh405:
@@ -3939,7 +3940,6 @@ Lloh408:
 	fadd	d8, d0, d1
 	adrp	x25, _OBJC_SELECTOR_REFERENCES_.248@PAGE
 	stp	x28, x27, [sp, #72]             ; 16-byte Folded Spill
-	stp	x26, x20, [sp, #56]             ; 16-byte Folded Spill
 LBB9_14:                                ; =>This Loop Header: Depth=1
                                         ;     Child Loop BB9_15 Depth 2
                                         ;       Child Loop BB9_23 Depth 3
@@ -3957,12 +3957,12 @@ Lloh413:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.6@PAGE
 Lloh414:
 	ldr	x8, [x8, _OBJC_SELECTOR_REFERENCES_.6@PAGEOFF]
-	stp	x10, x8, [sp, #96]              ; 16-byte Folded Spill
+	stp	x10, x8, [sp, #104]             ; 16-byte Folded Spill
 Lloh415:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.132@PAGE
 Lloh416:
 	ldr	x8, [x8, _OBJC_SELECTOR_REFERENCES_.132@PAGEOFF]
-	stp	x8, x9, [sp, #112]              ; 16-byte Folded Spill
+	stp	x8, x9, [sp, #128]              ; 16-byte Folded Spill
 Lloh417:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.261@PAGE
 Lloh418:
@@ -3971,7 +3971,7 @@ Lloh419:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.193@PAGE
 Lloh420:
 	ldr	x8, [x8, _OBJC_SELECTOR_REFERENCES_.193@PAGEOFF]
-	stp	x8, x9, [sp, #40]               ; 16-byte Folded Spill
+	stp	x8, x9, [sp, #56]               ; 16-byte Folded Spill
 Lloh421:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.263@PAGE
 Lloh422:
@@ -3980,7 +3980,7 @@ Lloh423:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.8@PAGE
 Lloh424:
 	ldr	x8, [x8, _OBJC_SELECTOR_REFERENCES_.8@PAGEOFF]
-	stp	x8, x9, [sp, #24]               ; 16-byte Folded Spill
+	stp	x8, x9, [sp, #40]               ; 16-byte Folded Spill
 Lloh425:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.265@PAGE
 Lloh426:
@@ -3989,45 +3989,45 @@ Lloh427:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.267@PAGE
 Lloh428:
 	ldr	x8, [x8, _OBJC_SELECTOR_REFERENCES_.267@PAGEOFF]
-	stp	x8, x9, [sp, #8]                ; 16-byte Folded Spill
+	stp	x8, x9, [sp, #24]               ; 16-byte Folded Spill
 LBB9_15:                                ;   Parent Loop BB9_14 Depth=1
                                         ; =>  This Loop Header: Depth=2
                                         ;       Child Loop BB9_23 Depth 3
                                         ;         Child Loop BB9_24 Depth 4
-	ldr	x8, [sp, #224]
+	ldr	x8, [sp, #240]
 	ldr	x8, [x8]
-	ldr	x9, [sp, #128]                  ; 8-byte Folded Reload
+	ldr	x9, [sp, #144]                  ; 8-byte Folded Reload
 	cmp	x8, x9
 	b.eq	LBB9_17
 ; %bb.16:                               ;   in Loop: Header=BB9_15 Depth=2
-	mov	x0, x20
+	ldr	x0, [sp, #120]                  ; 8-byte Folded Reload
 	bl	_objc_enumerationMutation
 LBB9_17:                                ;   in Loop: Header=BB9_15 Depth=2
-	ldr	x8, [sp, #216]
+	ldr	x8, [sp, #232]
 	ldr	x21, [x8, x19, lsl #3]
 	mov	x0, x27
 	mov	x1, x28
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x24, x0
-	mov	x1, x26
+	mov	x23, x0
+	mov	x1, x20
 	mov	x2, x21
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x23, x0
-	mov	x0, x24
-	bl	_objc_release
-	cbz	x23, LBB9_31
-; %bb.18:                               ;   in Loop: Header=BB9_15 Depth=2
+	mov	x24, x0
 	mov	x0, x23
+	bl	_objc_release
+	cbz	x24, LBB9_31
+; %bb.18:                               ;   in Loop: Header=BB9_15 Depth=2
+	mov	x0, x24
 	bl	_objc_opt_class
 	bl	_rl_NSStringFromClass
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x24, x0
-	ldr	x1, [sp, #120]                  ; 8-byte Folded Reload
+	mov	x26, x0
+	ldr	x1, [sp, #136]                  ; 8-byte Folded Reload
 Lloh429:
 	adrp	x2, l__unnamed_cfstring_.257@PAGE
 Lloh430:
@@ -4044,7 +4044,7 @@ Lloh432:
 	adrp	x21, _OBJC_CLASSLIST_REFERENCES_$_.154@PAGE
 	ldr	x0, [x21, _OBJC_CLASSLIST_REFERENCES_$_.154@PAGEOFF]
 	bl	_objc_alloc
-	ldr	x1, [sp, #48]                   ; 8-byte Folded Reload
+	ldr	x1, [sp, #64]                   ; 8-byte Folded Reload
 	bl	_objc_msgSend
 	adrp	x20, _updateLayers.kbWindow@PAGE
 	ldr	x8, [x20, _updateLayers.kbWindow@PAGEOFF]
@@ -4053,65 +4053,65 @@ Lloh432:
 	bl	_objc_release
 	ldr	x0, [x21, _OBJC_CLASSLIST_REFERENCES_$_.154@PAGEOFF]
 	ldr	x2, [x20, _updateLayers.kbWindow@PAGEOFF]
-	ldr	x1, [sp, #40]                   ; 8-byte Folded Reload
+	ldr	x1, [sp, #56]                   ; 8-byte Folded Reload
 	bl	_objc_msgSend
 	ldr	x0, [x20, _updateLayers.kbWindow@PAGEOFF]
-	ldr	x1, [sp, #104]                  ; 8-byte Folded Reload
+	ldr	x1, [sp, #112]                  ; 8-byte Folded Reload
 	bl	_objc_msgSend
 Lloh433:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_.13@PAGE
 Lloh434:
 	ldr	x0, [x8, _OBJC_CLASSLIST_REFERENCES_$_.13@PAGEOFF]
-	ldr	x1, [sp, #32]                   ; 8-byte Folded Reload
+	ldr	x1, [sp, #48]                   ; 8-byte Folded Reload
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x21, x0
 	ldr	x0, [x20, _updateLayers.kbWindow@PAGEOFF]
-	ldr	x1, [sp, #24]                   ; 8-byte Folded Reload
+	ldr	x1, [sp, #40]                   ; 8-byte Folded Reload
 	mov	x2, x21
 	bl	_objc_msgSend
 	mov	x0, x21
 	bl	_objc_release
 	ldr	x0, [x20, _updateLayers.kbWindow@PAGEOFF]
-	ldr	x1, [sp, #16]                   ; 8-byte Folded Reload
+	ldr	x1, [sp, #32]                   ; 8-byte Folded Reload
 	mov.16b	v0, v8
 	bl	_objc_msgSend
 	ldr	x0, [x20, _updateLayers.kbWindow@PAGEOFF]
-	ldr	x1, [sp, #8]                    ; 8-byte Folded Reload
+	ldr	x1, [sp, #24]                   ; 8-byte Folded Reload
 	mov	w2, #0                          ; =0x0
 	bl	_objc_msgSend
 	ldr	x0, [x20, _updateLayers.kbWindow@PAGEOFF]
 LBB9_21:                                ;   in Loop: Header=BB9_15 Depth=2
 	movi.2d	v0, #0000000000000000
-	stp	q0, q0, [sp, #176]
-	stp	q0, q0, [sp, #144]
-	ldr	x1, [sp, #88]                   ; 8-byte Folded Reload
+	stp	q0, q0, [sp, #192]
+	stp	q0, q0, [sp, #160]
+	ldr	x1, [sp, #96]                   ; 8-byte Folded Reload
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x21, x0
-	add	x2, sp, #144
-	add	x3, sp, #336
+	add	x2, sp, #160
+	add	x3, sp, #352
 	mov	x1, x22
 	mov	w4, #16                         ; =0x10
 	bl	_objc_msgSend
 	cbz	x0, LBB9_28
 ; %bb.22:                               ;   in Loop: Header=BB9_15 Depth=2
-	mov	x28, x0
-	ldr	x8, [sp, #160]
+	mov	x23, x0
+	ldr	x8, [sp, #176]
 	ldr	x20, [x8]
 LBB9_23:                                ;   Parent Loop BB9_14 Depth=1
                                         ;     Parent Loop BB9_15 Depth=2
                                         ; =>    This Loop Header: Depth=3
                                         ;         Child Loop BB9_24 Depth 4
-	mov	x26, #0                         ; =0x0
-	ldr	x27, [x25, _OBJC_SELECTOR_REFERENCES_.248@PAGEOFF]
+	mov	x27, #0                         ; =0x0
+	ldr	x28, [x25, _OBJC_SELECTOR_REFERENCES_.248@PAGEOFF]
 LBB9_24:                                ;   Parent Loop BB9_14 Depth=1
                                         ;     Parent Loop BB9_15 Depth=2
                                         ;       Parent Loop BB9_23 Depth=3
                                         ; =>      This Inner Loop Header: Depth=4
-	ldr	x8, [sp, #160]
+	ldr	x8, [sp, #176]
 	ldr	x8, [x8]
 	cmp	x8, x20
 	b.eq	LBB9_26
@@ -4119,22 +4119,21 @@ LBB9_24:                                ;   Parent Loop BB9_14 Depth=1
 	mov	x0, x21
 	bl	_objc_enumerationMutation
 LBB9_26:                                ;   in Loop: Header=BB9_24 Depth=4
-	ldr	x8, [sp, #152]
-	add	x8, x8, x26, lsl #3
-	ldr	x0, [x8]
-	mov	x1, x27
+	ldr	x8, [sp, #168]
+	ldr	x0, [x8, x27, lsl #3]
+	mov	x1, x28
 	bl	_objc_msgSend
-	add	x26, x26, #1
-	cmp	x28, x26
+	add	x27, x27, #1
+	subs	x23, x23, #1
 	b.ne	LBB9_24
 ; %bb.27:                               ;   in Loop: Header=BB9_23 Depth=3
-	add	x2, sp, #144
-	add	x3, sp, #336
+	add	x2, sp, #160
+	add	x3, sp, #352
 	mov	x0, x21
 	mov	x1, x22
 	mov	w4, #16                         ; =0x10
 	bl	_objc_msgSend
-	mov	x28, x0
+	mov	x23, x0
 	cbnz	x0, LBB9_23
 LBB9_28:                                ;   in Loop: Header=BB9_15 Depth=2
 	mov	x0, x21
@@ -4143,11 +4142,11 @@ Lloh435:
 	adrp	x8, _updateLayers.kbWindow@PAGE
 Lloh436:
 	ldr	x0, [x8, _updateLayers.kbWindow@PAGEOFF]
-	ldr	x1, [sp, #112]                  ; 8-byte Folded Reload
-	mov	x2, x23
+	ldr	x1, [sp, #128]                  ; 8-byte Folded Reload
+	mov	x2, x24
 	bl	_objc_msgSend
 	ldp	x28, x27, [sp, #72]             ; 16-byte Folded Reload
-	ldp	x26, x20, [sp, #56]             ; 16-byte Folded Reload
+	ldr	x20, [sp, #88]                  ; 8-byte Folded Reload
 	b	LBB9_30
 LBB9_29:                                ;   in Loop: Header=BB9_15 Depth=2
 	mov	x0, x27
@@ -4156,10 +4155,10 @@ LBB9_29:                                ;   in Loop: Header=BB9_15 Depth=2
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x21, x0
-	ldr	x1, [sp, #96]                   ; 8-byte Folded Reload
-	bl	_objc_msgSend
-	mov	x0, x23
 	ldr	x1, [sp, #104]                  ; 8-byte Folded Reload
+	bl	_objc_msgSend
+	mov	x0, x24
+	ldr	x1, [sp, #112]                  ; 8-byte Folded Reload
 	bl	_objc_msgSend
 	mov	x0, x21
 	bl	_objc_release
@@ -4169,32 +4168,32 @@ LBB9_29:                                ;   in Loop: Header=BB9_15 Depth=2
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x21, x0
-	ldr	x1, [sp, #112]                  ; 8-byte Folded Reload
-	mov	x2, x23
+	ldr	x1, [sp, #128]                  ; 8-byte Folded Reload
+	mov	x2, x24
 	bl	_objc_msgSend
 	mov	x0, x21
 	bl	_objc_release
 LBB9_30:                                ;   in Loop: Header=BB9_15 Depth=2
-	mov	x0, x24
+	mov	x0, x26
 	bl	_objc_release
 LBB9_31:                                ;   in Loop: Header=BB9_15 Depth=2
-	mov	x0, x23
+	mov	x0, x24
 	bl	_objc_release
 	add	x19, x19, #1
-	ldr	x8, [sp, #136]                  ; 8-byte Folded Reload
+	ldr	x8, [sp, #152]                  ; 8-byte Folded Reload
 	cmp	x19, x8
 	b.ne	LBB9_15
 ; %bb.32:                               ;   in Loop: Header=BB9_14 Depth=1
-	add	x2, sp, #208
-	add	x3, sp, #464
-	mov	x0, x20
+	add	x2, sp, #224
+	add	x3, sp, #480
+	ldr	x0, [sp, #120]                  ; 8-byte Folded Reload
 	mov	x1, x22
 	mov	w4, #16                         ; =0x10
 	bl	_objc_msgSend
-	str	x0, [sp, #136]                  ; 8-byte Folded Spill
+	str	x0, [sp, #152]                  ; 8-byte Folded Spill
 	cbnz	x0, LBB9_14
 LBB9_33:
-	mov	x0, x20
+	ldr	x0, [sp, #120]                  ; 8-byte Folded Reload
 	bl	_objc_release
 Lloh437:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.201@PAGE
@@ -4202,7 +4201,7 @@ Lloh438:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.201@PAGEOFF]
 	mov	x0, x27
 	bl	_objc_msgSend
-	ldr	x19, [sp]                       ; 8-byte Folded Reload
+	ldp	x20, x19, [sp, #8]              ; 16-byte Folded Reload
 LBB9_34:
 	mov	x0, x20
 	bl	_objc_release
@@ -4219,7 +4218,7 @@ Lloh441:
 	cmp	x9, x8
 	b.ne	LBB9_37
 ; %bb.36:
-	add	sp, sp, #736
+	add	sp, sp, #752
 	ldp	x29, x30, [sp, #96]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp, #80]             ; 16-byte Folded Reload
 	ldp	x22, x21, [sp, #64]             ; 16-byte Folded Reload
@@ -4286,15 +4285,14 @@ LBB9_37:
 	.cfi_offset w24, -64
 	.cfi_offset b8, -72
 	.cfi_offset b9, -80
-	mov	x19, x2
 	mov	x20, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x19, x0
 Lloh442:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.269@PAGE
 Lloh443:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.269@PAGEOFF]
-	mov	x0, x19
 	bl	_objc_msgSend
 Lloh444:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.271@PAGE
@@ -4481,15 +4479,14 @@ Ltmp165:
 	.cfi_offset b9, -96
 	.cfi_offset b10, -104
 	.cfi_offset b11, -112
-	mov	x19, x2
-	mov	x20, x0
+	mov	x19, x0
 	mov	x0, x2
 	bl	_objc_retain
+	mov	x20, x0
 Lloh464:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.269@PAGE
 Lloh465:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.269@PAGEOFF]
-	mov	x0, x19
 	bl	_objc_msgSend
 Lloh466:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.273@PAGE
@@ -4501,23 +4498,23 @@ Lloh467:
 	cmp	x0, #1
 	b.ne	LBB12_2
 ; %bb.1:
-	mov	x0, x19
+	mov	x0, x20
 	mov	x1, x21
-	mov	x2, x20
+	mov	x2, x19
 	bl	_objc_msgSend
 	ldr	x1, [x23, _OBJC_SELECTOR_REFERENCES_.283@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 	ldr	x1, [x25, _OBJC_SELECTOR_REFERENCES_.195@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 	ldr	x1, [x24, _OBJC_SELECTOR_REFERENCES_.285@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 LBB12_2:
-	mov	x0, x19
+	mov	x0, x20
 	mov	x1, x21
-	mov	x2, x20
+	mov	x2, x19
 	bl	_objc_msgSend
 	mov.16b	v9, v0
 	mov.16b	v8, v1
@@ -4525,7 +4522,7 @@ Lloh468:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.287@PAGE
 Lloh469:
 	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.287@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	mov	x1, x22
 	bl	_objc_msgSend
 	fsub	d10, d9, d0
@@ -4533,7 +4530,7 @@ Lloh470:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.289@PAGE
 Lloh471:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.289@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 	cbz	w0, LBB12_4
 ; %bb.3:
@@ -4541,7 +4538,7 @@ Lloh472:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.149@PAGE
 Lloh473:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.149@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 	mov.16b	v8, v2
 	mov.16b	v9, v3
@@ -4549,7 +4546,7 @@ Lloh474:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.151@PAGE
 Lloh475:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.151@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 	cmp	x0, #1
 	fdiv	d0, d8, d9
@@ -4558,7 +4555,7 @@ Lloh475:
 	fmul	d8, d10, d0
 	b	LBB12_5
 LBB12_4:
-	mov	x0, x20
+	mov	x0, x19
 	mov	x1, x22
 	bl	_objc_msgSend
 	fsub	d8, d8, d1
@@ -4567,7 +4564,7 @@ Lloh476:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.291@PAGE
 Lloh477:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.291@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 	fadd	d2, d10, d2
 	fcvt	s4, d8
@@ -4577,26 +4574,26 @@ Lloh478:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.6@PAGE
 Lloh479:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.6@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 	ldr	x1, [x25, _OBJC_SELECTOR_REFERENCES_.195@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 	ldr	x1, [x24, _OBJC_SELECTOR_REFERENCES_.285@PAGEOFF]
-	mov	x0, x20
-	bl	_objc_msgSend
 	mov	x0, x19
+	bl	_objc_msgSend
+	mov	x0, x20
 	mov	x1, x21
-	mov	x2, x20
+	mov	x2, x19
 	bl	_objc_msgSend
 	ldr	x1, [x23, _OBJC_SELECTOR_REFERENCES_.283@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 Lloh480:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.271@PAGE
 Lloh481:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.271@PAGEOFF]
-	mov	x0, x20
+	mov	x0, x19
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
@@ -4605,7 +4602,7 @@ Lloh482:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.279@PAGE
 Lloh483:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.279@PAGEOFF]
-	mov	x2, x20
+	mov	x2, x19
 	bl	_objc_msgSend
 	mov	x0, x21
 	bl	_objc_release
@@ -4613,9 +4610,9 @@ Lloh484:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.201@PAGE
 Lloh485:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.201@PAGEOFF]
-	mov	x0, x20
-	bl	_objc_msgSend
 	mov	x0, x19
+	bl	_objc_msgSend
+	mov	x0, x20
 	ldp	x29, x30, [sp, #96]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp, #80]             ; 16-byte Folded Reload
 	ldp	x22, x21, [sp, #64]             ; 16-byte Folded Reload
@@ -6292,33 +6289,13 @@ Lloh699:
 "-[MWWindowView setMainView:]":         ; @"\01-[MWWindowView setMainView:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh700:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._mainView@PAGE
 Lloh701:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._mainView@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp176
-	brk	#0xc471
-Ltmp176:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh700, Lloh701
 	.cfi_endproc
                                         ; -- End function
@@ -6340,33 +6317,13 @@ Lloh703:
 "-[MWWindowView setBundleIdentifier:]": ; @"\01-[MWWindowView setBundleIdentifier:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh704:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._bundleIdentifier@PAGE
 Lloh705:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._bundleIdentifier@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp177
-	brk	#0xc471
-Ltmp177:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh704, Lloh705
 	.cfi_endproc
                                         ; -- End function
@@ -6388,33 +6345,13 @@ Lloh707:
 "-[MWWindowView setContentView:]":      ; @"\01-[MWWindowView setContentView:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh708:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._contentView@PAGE
 Lloh709:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._contentView@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp178
-	brk	#0xc471
-Ltmp178:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh708, Lloh709
 	.cfi_endproc
                                         ; -- End function
@@ -6436,33 +6373,13 @@ Lloh711:
 "-[MWWindowView setTitleLabel:]":       ; @"\01-[MWWindowView setTitleLabel:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh712:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._titleLabel@PAGE
 Lloh713:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._titleLabel@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp179
-	brk	#0xc471
-Ltmp179:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh712, Lloh713
 	.cfi_endproc
                                         ; -- End function
@@ -6484,33 +6401,13 @@ Lloh715:
 "-[MWWindowView setOldRequester:]":     ; @"\01-[MWWindowView setOldRequester:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh716:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._oldRequester@PAGE
 Lloh717:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._oldRequester@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp180
-	brk	#0xc471
-Ltmp180:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh716, Lloh717
 	.cfi_endproc
                                         ; -- End function
@@ -6532,33 +6429,13 @@ Lloh719:
 "-[MWWindowView setTitleBar:]":         ; @"\01-[MWWindowView setTitleBar:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh720:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._titleBar@PAGE
 Lloh721:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._titleBar@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp181
-	brk	#0xc471
-Ltmp181:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh720, Lloh721
 	.cfi_endproc
                                         ; -- End function
@@ -6580,33 +6457,13 @@ Lloh723:
 "-[MWWindowView setCloseButton:]":      ; @"\01-[MWWindowView setCloseButton:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh724:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._closeButton@PAGE
 Lloh725:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._closeButton@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp182
-	brk	#0xc471
-Ltmp182:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh724, Lloh725
 	.cfi_endproc
                                         ; -- End function
@@ -6628,33 +6485,13 @@ Lloh727:
 "-[MWWindowView setMinButton:]":        ; @"\01-[MWWindowView setMinButton:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh728:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._minButton@PAGE
 Lloh729:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._minButton@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp183
-	brk	#0xc471
-Ltmp183:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh728, Lloh729
 	.cfi_endproc
                                         ; -- End function
@@ -6676,33 +6513,13 @@ Lloh731:
 "-[MWWindowView setMaxButton:]":        ; @"\01-[MWWindowView setMaxButton:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh732:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._maxButton@PAGE
 Lloh733:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._maxButton@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp184
-	brk	#0xc471
-Ltmp184:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh732, Lloh733
 	.cfi_endproc
                                         ; -- End function
@@ -6724,33 +6541,13 @@ Lloh735:
 "-[MWWindowView setSizeChanger:]":      ; @"\01-[MWWindowView setSizeChanger:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh736:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._sizeChanger@PAGE
 Lloh737:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._sizeChanger@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp185
-	brk	#0xc471
-Ltmp185:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh736, Lloh737
 	.cfi_endproc
                                         ; -- End function
@@ -7004,33 +6801,13 @@ Lloh771:
 "-[MWWindowView setScene:]":            ; @"\01-[MWWindowView setScene:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh772:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._scene@PAGE
 Lloh773:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._scene@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp186
-	brk	#0xc471
-Ltmp186:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh772, Lloh773
 	.cfi_endproc
                                         ; -- End function
@@ -7080,33 +6857,13 @@ Lloh779:
 "-[MWWindowView setForegroundAssertion:]": ; @"\01-[MWWindowView setForegroundAssertion:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh780:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._foregroundAssertion@PAGE
 Lloh781:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._foregroundAssertion@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp187
-	brk	#0xc471
-Ltmp187:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh780, Lloh781
 	.cfi_endproc
                                         ; -- End function
@@ -7128,33 +6885,13 @@ Lloh783:
 "-[MWWindowView setProcessAssertion:]": ; @"\01-[MWWindowView setProcessAssertion:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh784:
 	adrp	x8, _OBJC_IVAR_$_MWWindowView._processAssertion@PAGE
 Lloh785:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_MWWindowView._processAssertion@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp188
-	brk	#0xc471
-Ltmp188:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh784, Lloh785
 	.cfi_endproc
                                         ; -- End function
@@ -7266,9 +7003,9 @@ Lloh811:
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp189
+	tbz	x16, #62, Ltmp176
 	brk	#0xc471
-Ltmp189:
+Ltmp176:
 	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh810, Lloh811
 	.loh AdrpLdr	Lloh808, Lloh809
@@ -9077,8 +8814,8 @@ _OBJC_METACLASS_$_MWWindowView:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_MWWindowView@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.348:                 ; @OBJC_CLASS_NAME_.348
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.asciz	"\033\022"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
@@ -9086,70 +8823,70 @@ l_OBJC_METH_VAR_TYPE_:                  ; @OBJC_METH_VAR_TYPE_
 	.asciz	"@16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.349:              ; @OBJC_METH_VAR_NAME_.349
+l_OBJC_METH_VAR_NAME_.348:              ; @OBJC_METH_VAR_NAME_.348
 	.asciz	"initWithContentView:identifier:scene:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.350:              ; @OBJC_METH_VAR_TYPE_.350
+l_OBJC_METH_VAR_TYPE_.349:              ; @OBJC_METH_VAR_TYPE_.349
 	.asciz	"@40@0:8@16@24@32"
 
-l_OBJC_METH_VAR_TYPE_.351:              ; @OBJC_METH_VAR_TYPE_.351
+l_OBJC_METH_VAR_TYPE_.350:              ; @OBJC_METH_VAR_TYPE_.350
 	.asciz	"B16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.352:              ; @OBJC_METH_VAR_TYPE_.352
+l_OBJC_METH_VAR_TYPE_.351:              ; @OBJC_METH_VAR_TYPE_.351
 	.asciz	"Q16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.353:              ; @OBJC_METH_VAR_TYPE_.353
+l_OBJC_METH_VAR_TYPE_.352:              ; @OBJC_METH_VAR_TYPE_.352
 	.asciz	"{CGRect={CGPoint=dd}{CGSize=dd}}16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.354:              ; @OBJC_METH_VAR_TYPE_.354
+l_OBJC_METH_VAR_TYPE_.353:              ; @OBJC_METH_VAR_TYPE_.353
 	.asciz	"v48@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16"
 
-l_OBJC_METH_VAR_TYPE_.355:              ; @OBJC_METH_VAR_TYPE_.355
+l_OBJC_METH_VAR_TYPE_.354:              ; @OBJC_METH_VAR_TYPE_.354
 	.asciz	"v16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.356:              ; @OBJC_METH_VAR_NAME_.356
+l_OBJC_METH_VAR_NAME_.355:              ; @OBJC_METH_VAR_NAME_.355
 	.asciz	"followContentOrientation"
 
-l_OBJC_METH_VAR_NAME_.357:              ; @OBJC_METH_VAR_NAME_.357
+l_OBJC_METH_VAR_NAME_.356:              ; @OBJC_METH_VAR_NAME_.356
 	.asciz	"updateLayers"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.358:              ; @OBJC_METH_VAR_TYPE_.358
+l_OBJC_METH_VAR_TYPE_.357:              ; @OBJC_METH_VAR_TYPE_.357
 	.asciz	"v24@0:8@16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.359:              ; @OBJC_METH_VAR_NAME_.359
+l_OBJC_METH_VAR_NAME_.358:              ; @OBJC_METH_VAR_NAME_.358
 	.asciz	"oldRequester"
 
-l_OBJC_METH_VAR_NAME_.360:              ; @OBJC_METH_VAR_NAME_.360
+l_OBJC_METH_VAR_NAME_.359:              ; @OBJC_METH_VAR_NAME_.359
 	.asciz	"setOldRequester:"
 
-l_OBJC_METH_VAR_NAME_.361:              ; @OBJC_METH_VAR_NAME_.361
+l_OBJC_METH_VAR_NAME_.360:              ; @OBJC_METH_VAR_NAME_.360
 	.asciz	"titleBar"
 
-l_OBJC_METH_VAR_NAME_.362:              ; @OBJC_METH_VAR_NAME_.362
+l_OBJC_METH_VAR_NAME_.361:              ; @OBJC_METH_VAR_NAME_.361
 	.asciz	"closeButton"
 
-l_OBJC_METH_VAR_NAME_.363:              ; @OBJC_METH_VAR_NAME_.363
+l_OBJC_METH_VAR_NAME_.362:              ; @OBJC_METH_VAR_NAME_.362
 	.asciz	"maxButton"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.364:              ; @OBJC_METH_VAR_TYPE_.364
+l_OBJC_METH_VAR_TYPE_.363:              ; @OBJC_METH_VAR_TYPE_.363
 	.asciz	"v20@0:8B16"
 
-l_OBJC_METH_VAR_TYPE_.365:              ; @OBJC_METH_VAR_TYPE_.365
+l_OBJC_METH_VAR_TYPE_.364:              ; @OBJC_METH_VAR_TYPE_.364
 	.asciz	"{CGPoint=dd}16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.366:              ; @OBJC_METH_VAR_TYPE_.366
+l_OBJC_METH_VAR_TYPE_.365:              ; @OBJC_METH_VAR_TYPE_.365
 	.asciz	"v32@0:8{CGPoint=dd}16"
 
-l_OBJC_METH_VAR_TYPE_.367:              ; @OBJC_METH_VAR_TYPE_.367
+l_OBJC_METH_VAR_TYPE_.366:              ; @OBJC_METH_VAR_TYPE_.366
 	.asciz	"v24@0:8Q16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.368:              ; @OBJC_METH_VAR_NAME_.368
+l_OBJC_METH_VAR_NAME_.367:              ; @OBJC_METH_VAR_NAME_.367
 	.asciz	".cxx_destruct"
 
 	.section	__DATA,__objc_const
@@ -9160,308 +8897,308 @@ __OBJC_$_INSTANCE_METHODS_MWWindowView:
 	.quad	l_OBJC_METH_VAR_NAME_
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView init]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.349
-	.quad	l_OBJC_METH_VAR_TYPE_.350
+	.quad	l_OBJC_METH_VAR_NAME_.348
+	.quad	l_OBJC_METH_VAR_TYPE_.349
 	.quad	"-[MWWindowView initWithContentView:identifier:scene:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.144
-	.quad	l_OBJC_METH_VAR_TYPE_.351
+	.quad	l_OBJC_METH_VAR_TYPE_.350
 	.quad	"-[MWWindowView applyHostOrientation]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.177
-	.quad	l_OBJC_METH_VAR_TYPE_.351
+	.quad	l_OBJC_METH_VAR_TYPE_.350
 	.quad	"-[MWWindowView contentIsCounterRotated]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.150
-	.quad	l_OBJC_METH_VAR_TYPE_.352
+	.quad	l_OBJC_METH_VAR_TYPE_.351
 	.quad	"-[MWWindowView contentViewOrientation]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.148
-	.quad	l_OBJC_METH_VAR_TYPE_.353
+	.quad	l_OBJC_METH_VAR_TYPE_.352
 	.quad	"-[MWWindowView contentViewFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.223
-	.quad	l_OBJC_METH_VAR_TYPE_.354
+	.quad	l_OBJC_METH_VAR_TYPE_.353
 	.quad	"-[MWWindowView updateContentViewFrame:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.200
-	.quad	l_OBJC_METH_VAR_TYPE_.355
+	.quad	l_OBJC_METH_VAR_TYPE_.354
 	.quad	"-[MWWindowView layoutSubviews]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.356
-	.quad	l_OBJC_METH_VAR_TYPE_.355
+	.quad	l_OBJC_METH_VAR_NAME_.355
+	.quad	l_OBJC_METH_VAR_TYPE_.354
 	.quad	"-[MWWindowView followContentOrientation]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.357
-	.quad	l_OBJC_METH_VAR_TYPE_.355
+	.quad	l_OBJC_METH_VAR_NAME_.356
+	.quad	l_OBJC_METH_VAR_TYPE_.354
 	.quad	"-[MWWindowView updateLayers]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.113
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView titleBarPanAction:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.120
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView titleBarTapAction:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.122
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView sizeChangePan:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.124
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView sizeChangeDoubleTap:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.129
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView sizeChangeLongPressAction:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.70
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView closeButtonAction:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.84
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView minButtonAction:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.96
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView maxButtonAction:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.146
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView mainView]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.41
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setMainView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.211
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView bundleIdentifier]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.138
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setBundleIdentifier:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.225
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView contentView]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.140
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setContentView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.330
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView titleLabel]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.59
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setTitleLabel:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.359
+	.quad	l_OBJC_METH_VAR_NAME_.358
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView oldRequester]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.360
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_NAME_.359
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setOldRequester:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.361
+	.quad	l_OBJC_METH_VAR_NAME_.360
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView titleBar]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.35
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setTitleBar:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.362
+	.quad	l_OBJC_METH_VAR_NAME_.361
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView closeButton]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.74
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setCloseButton:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.334
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView minButton]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.86
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setMinButton:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.363
+	.quad	l_OBJC_METH_VAR_NAME_.362
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView maxButton]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.98
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setMaxButton:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.299
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView sizeChanger]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.110
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setSizeChanger:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.245
-	.quad	l_OBJC_METH_VAR_TYPE_.351
+	.quad	l_OBJC_METH_VAR_TYPE_.350
 	.quad	"-[MWWindowView isOpen]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.24
-	.quad	l_OBJC_METH_VAR_TYPE_.364
+	.quad	l_OBJC_METH_VAR_TYPE_.363
 	.quad	"-[MWWindowView setIsOpen:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.280
-	.quad	l_OBJC_METH_VAR_TYPE_.365
+	.quad	l_OBJC_METH_VAR_TYPE_.364
 	.quad	"-[MWWindowView offset]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.276
-	.quad	l_OBJC_METH_VAR_TYPE_.366
+	.quad	l_OBJC_METH_VAR_TYPE_.365
 	.quad	"-[MWWindowView setOffset:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.286
-	.quad	l_OBJC_METH_VAR_TYPE_.365
+	.quad	l_OBJC_METH_VAR_TYPE_.364
 	.quad	"-[MWWindowView prevPos]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.282
-	.quad	l_OBJC_METH_VAR_TYPE_.366
+	.quad	l_OBJC_METH_VAR_TYPE_.365
 	.quad	"-[MWWindowView setPrevPos:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.290
-	.quad	l_OBJC_METH_VAR_TYPE_.353
+	.quad	l_OBJC_METH_VAR_TYPE_.352
 	.quad	"-[MWWindowView oldFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.284
-	.quad	l_OBJC_METH_VAR_TYPE_.354
+	.quad	l_OBJC_METH_VAR_TYPE_.353
 	.quad	"-[MWWindowView setOldFrame:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.339
-	.quad	l_OBJC_METH_VAR_TYPE_.353
+	.quad	l_OBJC_METH_VAR_TYPE_.352
 	.quad	"-[MWWindowView prevFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.328
-	.quad	l_OBJC_METH_VAR_TYPE_.354
+	.quad	l_OBJC_METH_VAR_TYPE_.353
 	.quad	"-[MWWindowView setPrevFrame:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.288
-	.quad	l_OBJC_METH_VAR_TYPE_.351
+	.quad	l_OBJC_METH_VAR_TYPE_.350
 	.quad	"-[MWWindowView isAspectLock]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.22
-	.quad	l_OBJC_METH_VAR_TYPE_.364
+	.quad	l_OBJC_METH_VAR_TYPE_.363
 	.quad	"-[MWWindowView setIsAspectLock:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.343
-	.quad	l_OBJC_METH_VAR_TYPE_.353
+	.quad	l_OBJC_METH_VAR_TYPE_.352
 	.quad	"-[MWWindowView saveTitleLabelFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.332
-	.quad	l_OBJC_METH_VAR_TYPE_.354
+	.quad	l_OBJC_METH_VAR_TYPE_.353
 	.quad	"-[MWWindowView setSaveTitleLabelFrame:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.341
-	.quad	l_OBJC_METH_VAR_TYPE_.353
+	.quad	l_OBJC_METH_VAR_TYPE_.352
 	.quad	"-[MWWindowView saveMinButtonFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.336
-	.quad	l_OBJC_METH_VAR_TYPE_.354
+	.quad	l_OBJC_METH_VAR_TYPE_.353
 	.quad	"-[MWWindowView setSaveMinButtonFrame:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.152
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView scene]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.142
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setScene:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.237
-	.quad	l_OBJC_METH_VAR_TYPE_.352
+	.quad	l_OBJC_METH_VAR_TYPE_.351
 	.quad	"-[MWWindowView laidOutOrientation]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.221
-	.quad	l_OBJC_METH_VAR_TYPE_.367
+	.quad	l_OBJC_METH_VAR_TYPE_.366
 	.quad	"-[MWWindowView setLaidOutOrientation:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.306
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView foregroundAssertion]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.310
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setForegroundAssertion:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.312
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWWindowView processAssertion]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.314
-	.quad	l_OBJC_METH_VAR_TYPE_.358
+	.quad	l_OBJC_METH_VAR_TYPE_.357
 	.quad	"-[MWWindowView setProcessAssertion:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.368
-	.quad	l_OBJC_METH_VAR_TYPE_.355
+	.quad	l_OBJC_METH_VAR_NAME_.367
+	.quad	l_OBJC_METH_VAR_TYPE_.354
 	.quad	"-[MWWindowView .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.369:              ; @OBJC_METH_VAR_NAME_.369
+l_OBJC_METH_VAR_NAME_.368:              ; @OBJC_METH_VAR_NAME_.368
 	.asciz	"_isOpen"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.370:              ; @OBJC_METH_VAR_TYPE_.370
+l_OBJC_METH_VAR_TYPE_.369:              ; @OBJC_METH_VAR_TYPE_.369
 	.asciz	"B"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.371:              ; @OBJC_METH_VAR_NAME_.371
+l_OBJC_METH_VAR_NAME_.370:              ; @OBJC_METH_VAR_NAME_.370
 	.asciz	"_isAspectLock"
 
-l_OBJC_METH_VAR_NAME_.372:              ; @OBJC_METH_VAR_NAME_.372
+l_OBJC_METH_VAR_NAME_.371:              ; @OBJC_METH_VAR_NAME_.371
 	.asciz	"_mainView"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.373:              ; @OBJC_METH_VAR_TYPE_.373
+l_OBJC_METH_VAR_TYPE_.372:              ; @OBJC_METH_VAR_TYPE_.372
 	.asciz	"@\"UIView\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.374:              ; @OBJC_METH_VAR_NAME_.374
+l_OBJC_METH_VAR_NAME_.373:              ; @OBJC_METH_VAR_NAME_.373
 	.asciz	"_bundleIdentifier"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.375:              ; @OBJC_METH_VAR_TYPE_.375
+l_OBJC_METH_VAR_TYPE_.374:              ; @OBJC_METH_VAR_TYPE_.374
 	.asciz	"@\"NSString\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.376:              ; @OBJC_METH_VAR_NAME_.376
+l_OBJC_METH_VAR_NAME_.375:              ; @OBJC_METH_VAR_NAME_.375
 	.asciz	"_contentView"
 
-l_OBJC_METH_VAR_NAME_.377:              ; @OBJC_METH_VAR_NAME_.377
+l_OBJC_METH_VAR_NAME_.376:              ; @OBJC_METH_VAR_NAME_.376
 	.asciz	"_titleLabel"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.378:              ; @OBJC_METH_VAR_TYPE_.378
+l_OBJC_METH_VAR_TYPE_.377:              ; @OBJC_METH_VAR_TYPE_.377
 	.asciz	"@\"UILabel\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.379:              ; @OBJC_METH_VAR_NAME_.379
+l_OBJC_METH_VAR_NAME_.378:              ; @OBJC_METH_VAR_NAME_.378
 	.asciz	"_oldRequester"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.380:              ; @OBJC_METH_VAR_TYPE_.380
+l_OBJC_METH_VAR_TYPE_.379:              ; @OBJC_METH_VAR_TYPE_.379
 	.asciz	"@"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.381:              ; @OBJC_METH_VAR_NAME_.381
+l_OBJC_METH_VAR_NAME_.380:              ; @OBJC_METH_VAR_NAME_.380
 	.asciz	"_titleBar"
 
-l_OBJC_METH_VAR_NAME_.382:              ; @OBJC_METH_VAR_NAME_.382
+l_OBJC_METH_VAR_NAME_.381:              ; @OBJC_METH_VAR_NAME_.381
 	.asciz	"_closeButton"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.383:              ; @OBJC_METH_VAR_TYPE_.383
+l_OBJC_METH_VAR_TYPE_.382:              ; @OBJC_METH_VAR_TYPE_.382
 	.asciz	"@\"UIButton\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.384:              ; @OBJC_METH_VAR_NAME_.384
+l_OBJC_METH_VAR_NAME_.383:              ; @OBJC_METH_VAR_NAME_.383
 	.asciz	"_minButton"
 
-l_OBJC_METH_VAR_NAME_.385:              ; @OBJC_METH_VAR_NAME_.385
+l_OBJC_METH_VAR_NAME_.384:              ; @OBJC_METH_VAR_NAME_.384
 	.asciz	"_maxButton"
 
-l_OBJC_METH_VAR_NAME_.386:              ; @OBJC_METH_VAR_NAME_.386
+l_OBJC_METH_VAR_NAME_.385:              ; @OBJC_METH_VAR_NAME_.385
 	.asciz	"_sizeChanger"
 
-l_OBJC_METH_VAR_NAME_.387:              ; @OBJC_METH_VAR_NAME_.387
+l_OBJC_METH_VAR_NAME_.386:              ; @OBJC_METH_VAR_NAME_.386
 	.asciz	"_scene"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.388:              ; @OBJC_METH_VAR_TYPE_.388
+l_OBJC_METH_VAR_TYPE_.387:              ; @OBJC_METH_VAR_TYPE_.387
 	.asciz	"@\"FBScene\""
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.389:              ; @OBJC_METH_VAR_NAME_.389
+l_OBJC_METH_VAR_NAME_.388:              ; @OBJC_METH_VAR_NAME_.388
 	.asciz	"_laidOutOrientation"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.390:              ; @OBJC_METH_VAR_TYPE_.390
+l_OBJC_METH_VAR_TYPE_.389:              ; @OBJC_METH_VAR_TYPE_.389
 	.asciz	"Q"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.391:              ; @OBJC_METH_VAR_NAME_.391
+l_OBJC_METH_VAR_NAME_.390:              ; @OBJC_METH_VAR_NAME_.390
 	.asciz	"_foregroundAssertion"
 
-l_OBJC_METH_VAR_NAME_.392:              ; @OBJC_METH_VAR_NAME_.392
+l_OBJC_METH_VAR_NAME_.391:              ; @OBJC_METH_VAR_NAME_.391
 	.asciz	"_processAssertion"
 
-l_OBJC_METH_VAR_NAME_.393:              ; @OBJC_METH_VAR_NAME_.393
+l_OBJC_METH_VAR_NAME_.392:              ; @OBJC_METH_VAR_NAME_.392
 	.asciz	"_offset"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.394:              ; @OBJC_METH_VAR_TYPE_.394
+l_OBJC_METH_VAR_TYPE_.393:              ; @OBJC_METH_VAR_TYPE_.393
 	.asciz	"{CGPoint=\"x\"d\"y\"d}"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.395:              ; @OBJC_METH_VAR_NAME_.395
+l_OBJC_METH_VAR_NAME_.394:              ; @OBJC_METH_VAR_NAME_.394
 	.asciz	"_prevPos"
 
-l_OBJC_METH_VAR_NAME_.396:              ; @OBJC_METH_VAR_NAME_.396
+l_OBJC_METH_VAR_NAME_.395:              ; @OBJC_METH_VAR_NAME_.395
 	.asciz	"_oldFrame"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.397:              ; @OBJC_METH_VAR_TYPE_.397
+l_OBJC_METH_VAR_TYPE_.396:              ; @OBJC_METH_VAR_TYPE_.396
 	.asciz	"{CGRect=\"origin\"{CGPoint=\"x\"d\"y\"d}\"size\"{CGSize=\"width\"d\"height\"d}}"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.398:              ; @OBJC_METH_VAR_NAME_.398
+l_OBJC_METH_VAR_NAME_.397:              ; @OBJC_METH_VAR_NAME_.397
 	.asciz	"_prevFrame"
 
-l_OBJC_METH_VAR_NAME_.399:              ; @OBJC_METH_VAR_NAME_.399
+l_OBJC_METH_VAR_NAME_.398:              ; @OBJC_METH_VAR_NAME_.398
 	.asciz	"_saveTitleLabelFrame"
 
-l_OBJC_METH_VAR_NAME_.400:              ; @OBJC_METH_VAR_NAME_.400
+l_OBJC_METH_VAR_NAME_.399:              ; @OBJC_METH_VAR_NAME_.399
 	.asciz	"_saveMinButtonFrame"
 
 	.section	__DATA,__objc_const
@@ -9470,113 +9207,113 @@ __OBJC_$_INSTANCE_VARIABLES_MWWindowView:
 	.long	32                              ; 0x20
 	.long	22                              ; 0x16
 	.quad	_OBJC_IVAR_$_MWWindowView._isOpen
-	.quad	l_OBJC_METH_VAR_NAME_.369
-	.quad	l_OBJC_METH_VAR_TYPE_.370
+	.quad	l_OBJC_METH_VAR_NAME_.368
+	.quad	l_OBJC_METH_VAR_TYPE_.369
 	.long	0                               ; 0x0
 	.long	1                               ; 0x1
 	.quad	_OBJC_IVAR_$_MWWindowView._isAspectLock
-	.quad	l_OBJC_METH_VAR_NAME_.371
-	.quad	l_OBJC_METH_VAR_TYPE_.370
+	.quad	l_OBJC_METH_VAR_NAME_.370
+	.quad	l_OBJC_METH_VAR_TYPE_.369
 	.long	0                               ; 0x0
 	.long	1                               ; 0x1
 	.quad	_OBJC_IVAR_$_MWWindowView._mainView
-	.quad	l_OBJC_METH_VAR_NAME_.372
-	.quad	l_OBJC_METH_VAR_TYPE_.373
+	.quad	l_OBJC_METH_VAR_NAME_.371
+	.quad	l_OBJC_METH_VAR_TYPE_.372
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._bundleIdentifier
-	.quad	l_OBJC_METH_VAR_NAME_.374
-	.quad	l_OBJC_METH_VAR_TYPE_.375
+	.quad	l_OBJC_METH_VAR_NAME_.373
+	.quad	l_OBJC_METH_VAR_TYPE_.374
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._contentView
-	.quad	l_OBJC_METH_VAR_NAME_.376
-	.quad	l_OBJC_METH_VAR_TYPE_.373
+	.quad	l_OBJC_METH_VAR_NAME_.375
+	.quad	l_OBJC_METH_VAR_TYPE_.372
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._titleLabel
-	.quad	l_OBJC_METH_VAR_NAME_.377
-	.quad	l_OBJC_METH_VAR_TYPE_.378
+	.quad	l_OBJC_METH_VAR_NAME_.376
+	.quad	l_OBJC_METH_VAR_TYPE_.377
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._oldRequester
-	.quad	l_OBJC_METH_VAR_NAME_.379
-	.quad	l_OBJC_METH_VAR_TYPE_.380
+	.quad	l_OBJC_METH_VAR_NAME_.378
+	.quad	l_OBJC_METH_VAR_TYPE_.379
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._titleBar
-	.quad	l_OBJC_METH_VAR_NAME_.381
-	.quad	l_OBJC_METH_VAR_TYPE_.373
+	.quad	l_OBJC_METH_VAR_NAME_.380
+	.quad	l_OBJC_METH_VAR_TYPE_.372
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._closeButton
-	.quad	l_OBJC_METH_VAR_NAME_.382
-	.quad	l_OBJC_METH_VAR_TYPE_.383
+	.quad	l_OBJC_METH_VAR_NAME_.381
+	.quad	l_OBJC_METH_VAR_TYPE_.382
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._minButton
-	.quad	l_OBJC_METH_VAR_NAME_.384
-	.quad	l_OBJC_METH_VAR_TYPE_.383
+	.quad	l_OBJC_METH_VAR_NAME_.383
+	.quad	l_OBJC_METH_VAR_TYPE_.382
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._maxButton
-	.quad	l_OBJC_METH_VAR_NAME_.385
-	.quad	l_OBJC_METH_VAR_TYPE_.383
+	.quad	l_OBJC_METH_VAR_NAME_.384
+	.quad	l_OBJC_METH_VAR_TYPE_.382
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._sizeChanger
-	.quad	l_OBJC_METH_VAR_NAME_.386
-	.quad	l_OBJC_METH_VAR_TYPE_.373
+	.quad	l_OBJC_METH_VAR_NAME_.385
+	.quad	l_OBJC_METH_VAR_TYPE_.372
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._scene
-	.quad	l_OBJC_METH_VAR_NAME_.387
-	.quad	l_OBJC_METH_VAR_TYPE_.388
+	.quad	l_OBJC_METH_VAR_NAME_.386
+	.quad	l_OBJC_METH_VAR_TYPE_.387
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._laidOutOrientation
-	.quad	l_OBJC_METH_VAR_NAME_.389
-	.quad	l_OBJC_METH_VAR_TYPE_.390
+	.quad	l_OBJC_METH_VAR_NAME_.388
+	.quad	l_OBJC_METH_VAR_TYPE_.389
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._foregroundAssertion
-	.quad	l_OBJC_METH_VAR_NAME_.391
-	.quad	l_OBJC_METH_VAR_TYPE_.380
+	.quad	l_OBJC_METH_VAR_NAME_.390
+	.quad	l_OBJC_METH_VAR_TYPE_.379
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._processAssertion
-	.quad	l_OBJC_METH_VAR_NAME_.392
-	.quad	l_OBJC_METH_VAR_TYPE_.380
+	.quad	l_OBJC_METH_VAR_NAME_.391
+	.quad	l_OBJC_METH_VAR_TYPE_.379
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWWindowView._offset
-	.quad	l_OBJC_METH_VAR_NAME_.393
-	.quad	l_OBJC_METH_VAR_TYPE_.394
+	.quad	l_OBJC_METH_VAR_NAME_.392
+	.quad	l_OBJC_METH_VAR_TYPE_.393
 	.long	3                               ; 0x3
 	.long	16                              ; 0x10
 	.quad	_OBJC_IVAR_$_MWWindowView._prevPos
-	.quad	l_OBJC_METH_VAR_NAME_.395
-	.quad	l_OBJC_METH_VAR_TYPE_.394
+	.quad	l_OBJC_METH_VAR_NAME_.394
+	.quad	l_OBJC_METH_VAR_TYPE_.393
 	.long	3                               ; 0x3
 	.long	16                              ; 0x10
 	.quad	_OBJC_IVAR_$_MWWindowView._oldFrame
-	.quad	l_OBJC_METH_VAR_NAME_.396
-	.quad	l_OBJC_METH_VAR_TYPE_.397
+	.quad	l_OBJC_METH_VAR_NAME_.395
+	.quad	l_OBJC_METH_VAR_TYPE_.396
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 	.quad	_OBJC_IVAR_$_MWWindowView._prevFrame
-	.quad	l_OBJC_METH_VAR_NAME_.398
-	.quad	l_OBJC_METH_VAR_TYPE_.397
+	.quad	l_OBJC_METH_VAR_NAME_.397
+	.quad	l_OBJC_METH_VAR_TYPE_.396
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 	.quad	_OBJC_IVAR_$_MWWindowView._saveTitleLabelFrame
-	.quad	l_OBJC_METH_VAR_NAME_.399
-	.quad	l_OBJC_METH_VAR_TYPE_.397
+	.quad	l_OBJC_METH_VAR_NAME_.398
+	.quad	l_OBJC_METH_VAR_TYPE_.396
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 	.quad	_OBJC_IVAR_$_MWWindowView._saveMinButtonFrame
-	.quad	l_OBJC_METH_VAR_NAME_.400
-	.quad	l_OBJC_METH_VAR_TYPE_.397
+	.quad	l_OBJC_METH_VAR_NAME_.399
+	.quad	l_OBJC_METH_VAR_TYPE_.396
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 
@@ -9584,133 +9321,133 @@ __OBJC_$_INSTANCE_VARIABLES_MWWindowView:
 l_OBJC_PROP_NAME_ATTR_:                 ; @OBJC_PROP_NAME_ATTR_
 	.asciz	"mainView"
 
-l_OBJC_PROP_NAME_ATTR_.401:             ; @OBJC_PROP_NAME_ATTR_.401
+l_OBJC_PROP_NAME_ATTR_.400:             ; @OBJC_PROP_NAME_ATTR_.400
 	.asciz	"T@\"UIView\",&,N,V_mainView"
 
-l_OBJC_PROP_NAME_ATTR_.402:             ; @OBJC_PROP_NAME_ATTR_.402
+l_OBJC_PROP_NAME_ATTR_.401:             ; @OBJC_PROP_NAME_ATTR_.401
 	.asciz	"bundleIdentifier"
 
-l_OBJC_PROP_NAME_ATTR_.403:             ; @OBJC_PROP_NAME_ATTR_.403
+l_OBJC_PROP_NAME_ATTR_.402:             ; @OBJC_PROP_NAME_ATTR_.402
 	.asciz	"T@\"NSString\",&,N,V_bundleIdentifier"
 
-l_OBJC_PROP_NAME_ATTR_.404:             ; @OBJC_PROP_NAME_ATTR_.404
+l_OBJC_PROP_NAME_ATTR_.403:             ; @OBJC_PROP_NAME_ATTR_.403
 	.asciz	"contentView"
 
-l_OBJC_PROP_NAME_ATTR_.405:             ; @OBJC_PROP_NAME_ATTR_.405
+l_OBJC_PROP_NAME_ATTR_.404:             ; @OBJC_PROP_NAME_ATTR_.404
 	.asciz	"T@\"UIView\",&,N,V_contentView"
 
-l_OBJC_PROP_NAME_ATTR_.406:             ; @OBJC_PROP_NAME_ATTR_.406
+l_OBJC_PROP_NAME_ATTR_.405:             ; @OBJC_PROP_NAME_ATTR_.405
 	.asciz	"titleLabel"
 
-l_OBJC_PROP_NAME_ATTR_.407:             ; @OBJC_PROP_NAME_ATTR_.407
+l_OBJC_PROP_NAME_ATTR_.406:             ; @OBJC_PROP_NAME_ATTR_.406
 	.asciz	"T@\"UILabel\",&,N,V_titleLabel"
 
-l_OBJC_PROP_NAME_ATTR_.408:             ; @OBJC_PROP_NAME_ATTR_.408
+l_OBJC_PROP_NAME_ATTR_.407:             ; @OBJC_PROP_NAME_ATTR_.407
 	.asciz	"oldRequester"
 
-l_OBJC_PROP_NAME_ATTR_.409:             ; @OBJC_PROP_NAME_ATTR_.409
+l_OBJC_PROP_NAME_ATTR_.408:             ; @OBJC_PROP_NAME_ATTR_.408
 	.asciz	"T@,&,N,V_oldRequester"
 
-l_OBJC_PROP_NAME_ATTR_.410:             ; @OBJC_PROP_NAME_ATTR_.410
+l_OBJC_PROP_NAME_ATTR_.409:             ; @OBJC_PROP_NAME_ATTR_.409
 	.asciz	"titleBar"
 
-l_OBJC_PROP_NAME_ATTR_.411:             ; @OBJC_PROP_NAME_ATTR_.411
+l_OBJC_PROP_NAME_ATTR_.410:             ; @OBJC_PROP_NAME_ATTR_.410
 	.asciz	"T@\"UIView\",&,N,V_titleBar"
 
-l_OBJC_PROP_NAME_ATTR_.412:             ; @OBJC_PROP_NAME_ATTR_.412
+l_OBJC_PROP_NAME_ATTR_.411:             ; @OBJC_PROP_NAME_ATTR_.411
 	.asciz	"closeButton"
 
-l_OBJC_PROP_NAME_ATTR_.413:             ; @OBJC_PROP_NAME_ATTR_.413
+l_OBJC_PROP_NAME_ATTR_.412:             ; @OBJC_PROP_NAME_ATTR_.412
 	.asciz	"T@\"UIButton\",&,N,V_closeButton"
 
-l_OBJC_PROP_NAME_ATTR_.414:             ; @OBJC_PROP_NAME_ATTR_.414
+l_OBJC_PROP_NAME_ATTR_.413:             ; @OBJC_PROP_NAME_ATTR_.413
 	.asciz	"minButton"
 
-l_OBJC_PROP_NAME_ATTR_.415:             ; @OBJC_PROP_NAME_ATTR_.415
+l_OBJC_PROP_NAME_ATTR_.414:             ; @OBJC_PROP_NAME_ATTR_.414
 	.asciz	"T@\"UIButton\",&,N,V_minButton"
 
-l_OBJC_PROP_NAME_ATTR_.416:             ; @OBJC_PROP_NAME_ATTR_.416
+l_OBJC_PROP_NAME_ATTR_.415:             ; @OBJC_PROP_NAME_ATTR_.415
 	.asciz	"maxButton"
 
-l_OBJC_PROP_NAME_ATTR_.417:             ; @OBJC_PROP_NAME_ATTR_.417
+l_OBJC_PROP_NAME_ATTR_.416:             ; @OBJC_PROP_NAME_ATTR_.416
 	.asciz	"T@\"UIButton\",&,N,V_maxButton"
 
-l_OBJC_PROP_NAME_ATTR_.418:             ; @OBJC_PROP_NAME_ATTR_.418
+l_OBJC_PROP_NAME_ATTR_.417:             ; @OBJC_PROP_NAME_ATTR_.417
 	.asciz	"sizeChanger"
 
-l_OBJC_PROP_NAME_ATTR_.419:             ; @OBJC_PROP_NAME_ATTR_.419
+l_OBJC_PROP_NAME_ATTR_.418:             ; @OBJC_PROP_NAME_ATTR_.418
 	.asciz	"T@\"UIView\",&,N,V_sizeChanger"
 
-l_OBJC_PROP_NAME_ATTR_.420:             ; @OBJC_PROP_NAME_ATTR_.420
+l_OBJC_PROP_NAME_ATTR_.419:             ; @OBJC_PROP_NAME_ATTR_.419
 	.asciz	"isOpen"
 
-l_OBJC_PROP_NAME_ATTR_.421:             ; @OBJC_PROP_NAME_ATTR_.421
+l_OBJC_PROP_NAME_ATTR_.420:             ; @OBJC_PROP_NAME_ATTR_.420
 	.asciz	"TB,N,V_isOpen"
 
-l_OBJC_PROP_NAME_ATTR_.422:             ; @OBJC_PROP_NAME_ATTR_.422
+l_OBJC_PROP_NAME_ATTR_.421:             ; @OBJC_PROP_NAME_ATTR_.421
 	.asciz	"offset"
 
-l_OBJC_PROP_NAME_ATTR_.423:             ; @OBJC_PROP_NAME_ATTR_.423
+l_OBJC_PROP_NAME_ATTR_.422:             ; @OBJC_PROP_NAME_ATTR_.422
 	.asciz	"T{CGPoint=dd},N,V_offset"
 
-l_OBJC_PROP_NAME_ATTR_.424:             ; @OBJC_PROP_NAME_ATTR_.424
+l_OBJC_PROP_NAME_ATTR_.423:             ; @OBJC_PROP_NAME_ATTR_.423
 	.asciz	"prevPos"
 
-l_OBJC_PROP_NAME_ATTR_.425:             ; @OBJC_PROP_NAME_ATTR_.425
+l_OBJC_PROP_NAME_ATTR_.424:             ; @OBJC_PROP_NAME_ATTR_.424
 	.asciz	"T{CGPoint=dd},N,V_prevPos"
 
-l_OBJC_PROP_NAME_ATTR_.426:             ; @OBJC_PROP_NAME_ATTR_.426
+l_OBJC_PROP_NAME_ATTR_.425:             ; @OBJC_PROP_NAME_ATTR_.425
 	.asciz	"oldFrame"
 
-l_OBJC_PROP_NAME_ATTR_.427:             ; @OBJC_PROP_NAME_ATTR_.427
+l_OBJC_PROP_NAME_ATTR_.426:             ; @OBJC_PROP_NAME_ATTR_.426
 	.asciz	"T{CGRect={CGPoint=dd}{CGSize=dd}},N,V_oldFrame"
 
-l_OBJC_PROP_NAME_ATTR_.428:             ; @OBJC_PROP_NAME_ATTR_.428
+l_OBJC_PROP_NAME_ATTR_.427:             ; @OBJC_PROP_NAME_ATTR_.427
 	.asciz	"prevFrame"
 
-l_OBJC_PROP_NAME_ATTR_.429:             ; @OBJC_PROP_NAME_ATTR_.429
+l_OBJC_PROP_NAME_ATTR_.428:             ; @OBJC_PROP_NAME_ATTR_.428
 	.asciz	"T{CGRect={CGPoint=dd}{CGSize=dd}},N,V_prevFrame"
 
-l_OBJC_PROP_NAME_ATTR_.430:             ; @OBJC_PROP_NAME_ATTR_.430
+l_OBJC_PROP_NAME_ATTR_.429:             ; @OBJC_PROP_NAME_ATTR_.429
 	.asciz	"isAspectLock"
 
-l_OBJC_PROP_NAME_ATTR_.431:             ; @OBJC_PROP_NAME_ATTR_.431
+l_OBJC_PROP_NAME_ATTR_.430:             ; @OBJC_PROP_NAME_ATTR_.430
 	.asciz	"TB,N,V_isAspectLock"
 
-l_OBJC_PROP_NAME_ATTR_.432:             ; @OBJC_PROP_NAME_ATTR_.432
+l_OBJC_PROP_NAME_ATTR_.431:             ; @OBJC_PROP_NAME_ATTR_.431
 	.asciz	"saveTitleLabelFrame"
 
-l_OBJC_PROP_NAME_ATTR_.433:             ; @OBJC_PROP_NAME_ATTR_.433
+l_OBJC_PROP_NAME_ATTR_.432:             ; @OBJC_PROP_NAME_ATTR_.432
 	.asciz	"T{CGRect={CGPoint=dd}{CGSize=dd}},N,V_saveTitleLabelFrame"
 
-l_OBJC_PROP_NAME_ATTR_.434:             ; @OBJC_PROP_NAME_ATTR_.434
+l_OBJC_PROP_NAME_ATTR_.433:             ; @OBJC_PROP_NAME_ATTR_.433
 	.asciz	"saveMinButtonFrame"
 
-l_OBJC_PROP_NAME_ATTR_.435:             ; @OBJC_PROP_NAME_ATTR_.435
+l_OBJC_PROP_NAME_ATTR_.434:             ; @OBJC_PROP_NAME_ATTR_.434
 	.asciz	"T{CGRect={CGPoint=dd}{CGSize=dd}},N,V_saveMinButtonFrame"
 
-l_OBJC_PROP_NAME_ATTR_.436:             ; @OBJC_PROP_NAME_ATTR_.436
+l_OBJC_PROP_NAME_ATTR_.435:             ; @OBJC_PROP_NAME_ATTR_.435
 	.asciz	"scene"
 
-l_OBJC_PROP_NAME_ATTR_.437:             ; @OBJC_PROP_NAME_ATTR_.437
+l_OBJC_PROP_NAME_ATTR_.436:             ; @OBJC_PROP_NAME_ATTR_.436
 	.asciz	"T@\"FBScene\",&,N,V_scene"
 
-l_OBJC_PROP_NAME_ATTR_.438:             ; @OBJC_PROP_NAME_ATTR_.438
+l_OBJC_PROP_NAME_ATTR_.437:             ; @OBJC_PROP_NAME_ATTR_.437
 	.asciz	"laidOutOrientation"
 
-l_OBJC_PROP_NAME_ATTR_.439:             ; @OBJC_PROP_NAME_ATTR_.439
+l_OBJC_PROP_NAME_ATTR_.438:             ; @OBJC_PROP_NAME_ATTR_.438
 	.asciz	"TQ,N,V_laidOutOrientation"
 
-l_OBJC_PROP_NAME_ATTR_.440:             ; @OBJC_PROP_NAME_ATTR_.440
+l_OBJC_PROP_NAME_ATTR_.439:             ; @OBJC_PROP_NAME_ATTR_.439
 	.asciz	"foregroundAssertion"
 
-l_OBJC_PROP_NAME_ATTR_.441:             ; @OBJC_PROP_NAME_ATTR_.441
+l_OBJC_PROP_NAME_ATTR_.440:             ; @OBJC_PROP_NAME_ATTR_.440
 	.asciz	"T@,&,N,V_foregroundAssertion"
 
-l_OBJC_PROP_NAME_ATTR_.442:             ; @OBJC_PROP_NAME_ATTR_.442
+l_OBJC_PROP_NAME_ATTR_.441:             ; @OBJC_PROP_NAME_ATTR_.441
 	.asciz	"processAssertion"
 
-l_OBJC_PROP_NAME_ATTR_.443:             ; @OBJC_PROP_NAME_ATTR_.443
+l_OBJC_PROP_NAME_ATTR_.442:             ; @OBJC_PROP_NAME_ATTR_.442
 	.asciz	"T@,&,N,V_processAssertion"
 
 	.section	__DATA,__objc_const
@@ -9719,6 +9456,7 @@ __OBJC_$_PROP_LIST_MWWindowView:
 	.long	16                              ; 0x10
 	.long	22                              ; 0x16
 	.quad	l_OBJC_PROP_NAME_ATTR_
+	.quad	l_OBJC_PROP_NAME_ATTR_.400
 	.quad	l_OBJC_PROP_NAME_ATTR_.401
 	.quad	l_OBJC_PROP_NAME_ATTR_.402
 	.quad	l_OBJC_PROP_NAME_ATTR_.403
@@ -9761,7 +9499,6 @@ __OBJC_$_PROP_LIST_MWWindowView:
 	.quad	l_OBJC_PROP_NAME_ATTR_.440
 	.quad	l_OBJC_PROP_NAME_ATTR_.441
 	.quad	l_OBJC_PROP_NAME_ATTR_.442
-	.quad	l_OBJC_PROP_NAME_ATTR_.443
 
 	.p2align	3, 0x0                          ; @"_OBJC_CLASS_RO_$_MWWindowView"
 __OBJC_CLASS_RO_$_MWWindowView:
@@ -9769,7 +9506,7 @@ __OBJC_CLASS_RO_$_MWWindowView:
 	.long	8                               ; 0x8
 	.long	288                             ; 0x120
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.348
+	.quad	l_OBJC_LAYOUT_BITMAP_
 	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_MWWindowView@AUTH(da,49936,addr)
 	.quad	0
@@ -9794,6 +9531,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

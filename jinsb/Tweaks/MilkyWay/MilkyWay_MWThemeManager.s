@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 3
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__literal8,8byte_literals
@@ -12,15 +12,12 @@ lCPI0_0:
 	.cfi_startproc
 ; %bb.0:
 	pacibsp
-	sub	sp, sp, #80
-	stp	x20, x19, [sp, #48]             ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #64]             ; 16-byte Folded Spill
-	add	x29, sp, #64
+	sub	sp, sp, #64
+	stp	x29, x30, [sp, #48]             ; 16-byte Folded Spill
+	add	x29, sp, #48
 	.cfi_def_cfa w29, 16
 	.cfi_offset w30, -8
 	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
 	add	x8, sp, #8
 	adrp	x16, __NSConcreteStackBlock@GOTPAGE
 	ldr	x16, [x16, __NSConcreteStackBlock@GOTPAGEOFF]
@@ -56,19 +53,15 @@ LBB0_2:
 Lloh6:
 	adrp	x8, _sharedInstance.instance@PAGE
 Lloh7:
-	ldr	x19, [x8, _sharedInstance.instance@PAGEOFF]
-	mov	x0, x19
-	bl	_objc_retain
-	mov	x0, x19
-	ldp	x29, x30, [sp, #64]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp, #48]             ; 16-byte Folded Reload
-	add	sp, sp, #80
+	ldr	x0, [x8, _sharedInstance.instance@PAGEOFF]
+	ldp	x29, x30, [sp, #48]             ; 16-byte Folded Reload
+	add	sp, sp, #64
 	autibsp
 	eor	x16, x30, x30, lsl #1
 	tbz	x16, #62, Ltmp0
 	brk	#0xc471
 Ltmp0:
-	b	_objc_autoreleaseReturnValue
+	b	_objc_retainAutoreleaseReturnValue
 LBB0_3:
 Lloh8:
 	adrp	x0, _sharedInstance.onceToken@PAGE
@@ -969,22 +962,22 @@ _colorFromDict:                         ; @colorFromDict
 	.cfi_offset b9, -96
 	.cfi_offset b10, -104
 	.cfi_offset b11, -112
-	mov	x19, x0
 	bl	_objc_retain
+	mov	x19, x0
 Lloh118:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_.114@PAGE
 Lloh119:
 	ldr	x21, [x8, _OBJC_CLASSLIST_REFERENCES_$_.114@PAGEOFF]
-	cbz	x19, LBB4_2
+	cbz	x0, LBB4_2
 ; %bb.1:
 Lloh120:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.21@PAGE
 Lloh121:
 	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.21@PAGEOFF]
 Lloh122:
-	adrp	x2, l__unnamed_cfstring_.222@PAGE
+	adrp	x2, l__unnamed_cfstring_.221@PAGE
 Lloh123:
-	add	x2, x2, l__unnamed_cfstring_.222@PAGEOFF
+	add	x2, x2, l__unnamed_cfstring_.221@PAGEOFF
 	mov	x0, x19
 	mov	x1, x22
 	bl	_objc_msgSend
@@ -999,9 +992,9 @@ Lloh125:
 	bl	_objc_msgSend
 	mov.16b	v8, v0
 Lloh126:
-	adrp	x2, l__unnamed_cfstring_.225@PAGE
+	adrp	x2, l__unnamed_cfstring_.224@PAGE
 Lloh127:
-	add	x2, x2, l__unnamed_cfstring_.225@PAGEOFF
+	add	x2, x2, l__unnamed_cfstring_.224@PAGEOFF
 	mov	x0, x19
 	mov	x1, x22
 	bl	_objc_msgSend
@@ -1012,9 +1005,9 @@ Lloh127:
 	bl	_objc_msgSend
 	mov.16b	v9, v0
 Lloh128:
-	adrp	x2, l__unnamed_cfstring_.228@PAGE
+	adrp	x2, l__unnamed_cfstring_.227@PAGE
 Lloh129:
-	add	x2, x2, l__unnamed_cfstring_.228@PAGEOFF
+	add	x2, x2, l__unnamed_cfstring_.227@PAGEOFF
 	mov	x0, x19
 	mov	x1, x22
 	bl	_objc_msgSend
@@ -1025,9 +1018,9 @@ Lloh129:
 	bl	_objc_msgSend
 	mov.16b	v10, v0
 Lloh130:
-	adrp	x2, l__unnamed_cfstring_.231@PAGE
+	adrp	x2, l__unnamed_cfstring_.230@PAGE
 Lloh131:
-	add	x2, x2, l__unnamed_cfstring_.231@PAGEOFF
+	add	x2, x2, l__unnamed_cfstring_.230@PAGEOFF
 	mov	x0, x19
 	mov	x1, x22
 	bl	_objc_msgSend
@@ -1060,9 +1053,9 @@ Lloh133:
 	b	LBB4_3
 LBB4_2:
 Lloh134:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.219@PAGE
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.218@PAGE
 Lloh135:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.219@PAGEOFF]
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.218@PAGEOFF]
 	mov	x0, x21
 	bl	_objc_msgSend
 	mov	x29, x29
@@ -1123,18 +1116,17 @@ _frameFromDict:                         ; @frameFromDict
 	.cfi_offset b11, -96
 	cbz	x0, LBB5_2
 ; %bb.1:
-	mov	x20, x0
 Lloh136:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.21@PAGE
 Lloh137:
-	ldr	x21, [x8, _OBJC_SELECTOR_REFERENCES_.21@PAGEOFF]
+	ldr	x20, [x8, _OBJC_SELECTOR_REFERENCES_.21@PAGEOFF]
 	bl	_objc_retain
+	mov	x21, x0
 Lloh138:
-	adrp	x2, l__unnamed_cfstring_.234@PAGE
+	adrp	x2, l__unnamed_cfstring_.233@PAGE
 Lloh139:
-	add	x2, x2, l__unnamed_cfstring_.234@PAGEOFF
-	mov	x0, x20
-	mov	x1, x21
+	add	x2, x2, l__unnamed_cfstring_.233@PAGEOFF
+	mov	x1, x20
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
@@ -1147,11 +1139,11 @@ Lloh141:
 	bl	_objc_msgSend
 	mov.16b	v8, v0
 Lloh142:
-	adrp	x2, l__unnamed_cfstring_.237@PAGE
+	adrp	x2, l__unnamed_cfstring_.236@PAGE
 Lloh143:
-	add	x2, x2, l__unnamed_cfstring_.237@PAGEOFF
-	mov	x0, x20
-	mov	x1, x21
+	add	x2, x2, l__unnamed_cfstring_.236@PAGEOFF
+	mov	x0, x21
+	mov	x1, x20
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
@@ -1160,11 +1152,11 @@ Lloh143:
 	bl	_objc_msgSend
 	mov.16b	v9, v0
 Lloh144:
-	adrp	x2, l__unnamed_cfstring_.240@PAGE
+	adrp	x2, l__unnamed_cfstring_.239@PAGE
 Lloh145:
-	add	x2, x2, l__unnamed_cfstring_.240@PAGEOFF
-	mov	x0, x20
-	mov	x1, x21
+	add	x2, x2, l__unnamed_cfstring_.239@PAGEOFF
+	mov	x0, x21
+	mov	x1, x20
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
@@ -1176,19 +1168,19 @@ Lloh146:
 	adrp	x2, l__unnamed_cfstring_.93@PAGE
 Lloh147:
 	add	x2, x2, l__unnamed_cfstring_.93@PAGEOFF
-	mov	x0, x20
-	mov	x1, x21
+	mov	x0, x21
+	mov	x1, x20
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x21, x0
-	mov	x0, x20
-	bl	_objc_release
+	mov	x20, x0
 	mov	x0, x21
+	bl	_objc_release
+	mov	x0, x20
 	mov	x1, x22
 	bl	_objc_msgSend
 	mov.16b	v11, v0
-	mov	x0, x21
+	mov	x0, x20
 	bl	_objc_release
 	mov	x0, x24
 	bl	_objc_release
@@ -1627,29 +1619,9 @@ LBB6_2:
 "-[MWThemeManager setCloseButtonColor:]": ; @"\01-[MWThemeManager setCloseButtonColor:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
-	mov	x20, x0
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20, #8]
-	str	x19, [x20, #8]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp6
-	brk	#0xc471
-Ltmp6:
-	b	_objc_release
+	mov	x1, x2
+	add	x0, x0, #8
+	b	_objc_storeStrong
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[MWThemeManager minButtonColor]
@@ -1664,29 +1636,9 @@ Ltmp6:
 "-[MWThemeManager setMinButtonColor:]": ; @"\01-[MWThemeManager setMinButtonColor:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
-	mov	x20, x0
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20, #16]
-	str	x19, [x20, #16]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp7
-	brk	#0xc471
-Ltmp7:
-	b	_objc_release
+	mov	x1, x2
+	add	x0, x0, #16
+	b	_objc_storeStrong
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[MWThemeManager maxButtonColor]
@@ -1701,29 +1653,9 @@ Ltmp7:
 "-[MWThemeManager setMaxButtonColor:]": ; @"\01-[MWThemeManager setMaxButtonColor:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
-	mov	x20, x0
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20, #24]
-	str	x19, [x20, #24]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp8
-	brk	#0xc471
-Ltmp8:
-	b	_objc_release
+	mov	x1, x2
+	add	x0, x0, #24
+	b	_objc_storeStrong
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[MWThemeManager titleBarColor]
@@ -1738,29 +1670,9 @@ Ltmp8:
 "-[MWThemeManager setTitleBarColor:]":  ; @"\01-[MWThemeManager setTitleBarColor:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
-	mov	x20, x0
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20, #32]
-	str	x19, [x20, #32]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp9
-	brk	#0xc471
-Ltmp9:
-	b	_objc_release
+	mov	x1, x2
+	add	x0, x0, #32
+	b	_objc_storeStrong
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[MWThemeManager titleLabelColor]
@@ -1775,29 +1687,9 @@ Ltmp9:
 "-[MWThemeManager setTitleLabelColor:]": ; @"\01-[MWThemeManager setTitleLabelColor:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
-	mov	x20, x0
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20, #40]
-	str	x19, [x20, #40]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp10
-	brk	#0xc471
-Ltmp10:
-	b	_objc_release
+	mov	x1, x2
+	add	x0, x0, #40
+	b	_objc_storeStrong
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[MWThemeManager stretchButtonColor]
@@ -1812,29 +1704,9 @@ Ltmp10:
 "-[MWThemeManager setStretchButtonColor:]": ; @"\01-[MWThemeManager setStretchButtonColor:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
-	mov	x20, x0
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20, #48]
-	str	x19, [x20, #48]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp11
-	brk	#0xc471
-Ltmp11:
-	b	_objc_release
+	mov	x1, x2
+	add	x0, x0, #48
+	b	_objc_storeStrong
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[MWThemeManager closeButtonFrame]
@@ -2140,9 +2012,9 @@ Ltmp11:
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp12
+	tbz	x16, #62, Ltmp6
 	brk	#0xc471
-Ltmp12:
+Ltmp6:
 	b	_objc_storeStrong
 	.cfi_endproc
                                         ; -- End function
@@ -2161,8 +2033,7 @@ _OBJC_SELECTOR_REFERENCES_:
 l_.str:                                 ; @.str
 	.asciz	"v8@?0"
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_:                     ; @OBJC_CLASS_NAME_
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.space	1
 
 	.private_extern	"___block_descriptor_40_e5_v8?0l" ; @"__block_descriptor_40_e5_v8\01?0l"
@@ -2174,7 +2045,7 @@ l_OBJC_CLASS_NAME_:                     ; @OBJC_CLASS_NAME_
 	.quad	0                               ; 0x0
 	.quad	40                              ; 0x28
 	.quad	l_.str
-	.quad	l_OBJC_CLASS_NAME_
+	.quad	l_OBJC_LAYOUT_BITMAP_
 
 	.section	__DATA,__rl_clsrefs,regular,no_dead_strip
 	.p2align	3, 0x0                          ; @"OBJC_CLASSLIST_REFERENCES_$_"
@@ -2718,18 +2589,18 @@ _OBJC_SELECTOR_REFERENCES_.116:
 	.quad	l_OBJC_METH_VAR_NAME_.115
 
 	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.117:                 ; @OBJC_CLASS_NAME_.117
+l_OBJC_CLASS_NAME_:                     ; @OBJC_CLASS_NAME_
 	.asciz	"MWThemeManager"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.118:              ; @OBJC_METH_VAR_NAME_.118
+l_OBJC_METH_VAR_NAME_.117:              ; @OBJC_METH_VAR_NAME_.117
 	.asciz	"sharedInstance"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
 l_OBJC_METH_VAR_TYPE_:                  ; @OBJC_METH_VAR_TYPE_
 	.asciz	"@16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.119:              ; @OBJC_METH_VAR_TYPE_.119
+l_OBJC_METH_VAR_TYPE_.118:              ; @OBJC_METH_VAR_TYPE_.118
 	.asciz	"B16@0:8"
 
 	.section	__DATA,__objc_const
@@ -2737,11 +2608,11 @@ l_OBJC_METH_VAR_TYPE_.119:              ; @OBJC_METH_VAR_TYPE_.119
 __OBJC_$_CLASS_METHODS_MWThemeManager:
 	.long	24                              ; 0x18
 	.long	2                               ; 0x2
-	.quad	l_OBJC_METH_VAR_NAME_.118
+	.quad	l_OBJC_METH_VAR_NAME_.117
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"+[MWThemeManager sharedInstance]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.108
-	.quad	l_OBJC_METH_VAR_TYPE_.119
+	.quad	l_OBJC_METH_VAR_TYPE_.118
 	.quad	"+[MWThemeManager isDarkMode]"@AUTH(ia,0,addr)
 
 	.p2align	3, 0x0                          ; @"_OBJC_METACLASS_RO_$_MWThemeManager"
@@ -2751,7 +2622,7 @@ __OBJC_METACLASS_RO_$_MWThemeManager:
 	.long	40                              ; 0x28
 	.space	4
 	.quad	0
-	.quad	l_OBJC_CLASS_NAME_.117
+	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_CLASS_METHODS_MWThemeManager@AUTH(da,49936,addr)
 	.quad	0
 	.quad	0
@@ -2768,99 +2639,99 @@ _OBJC_METACLASS_$_MWThemeManager:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_MWThemeManager@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.121:                 ; @OBJC_CLASS_NAME_.121
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_.120:              ; @OBJC_LAYOUT_BITMAP_.120
 	.asciz	"\006"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.122:              ; @OBJC_METH_VAR_TYPE_.122
+l_OBJC_METH_VAR_TYPE_.121:              ; @OBJC_METH_VAR_TYPE_.121
 	.asciz	"v16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.123:              ; @OBJC_METH_VAR_NAME_.123
+l_OBJC_METH_VAR_NAME_.122:              ; @OBJC_METH_VAR_NAME_.122
 	.asciz	"closeButtonColor"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.124:              ; @OBJC_METH_VAR_TYPE_.124
+l_OBJC_METH_VAR_TYPE_.123:              ; @OBJC_METH_VAR_TYPE_.123
 	.asciz	"v24@0:8@16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.125:              ; @OBJC_METH_VAR_NAME_.125
+l_OBJC_METH_VAR_NAME_.124:              ; @OBJC_METH_VAR_NAME_.124
 	.asciz	"minButtonColor"
 
-l_OBJC_METH_VAR_NAME_.126:              ; @OBJC_METH_VAR_NAME_.126
+l_OBJC_METH_VAR_NAME_.125:              ; @OBJC_METH_VAR_NAME_.125
 	.asciz	"maxButtonColor"
 
-l_OBJC_METH_VAR_NAME_.127:              ; @OBJC_METH_VAR_NAME_.127
+l_OBJC_METH_VAR_NAME_.126:              ; @OBJC_METH_VAR_NAME_.126
 	.asciz	"stretchButtonColor"
 
-l_OBJC_METH_VAR_NAME_.128:              ; @OBJC_METH_VAR_NAME_.128
+l_OBJC_METH_VAR_NAME_.127:              ; @OBJC_METH_VAR_NAME_.127
 	.asciz	"closeButtonFrame"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.129:              ; @OBJC_METH_VAR_TYPE_.129
+l_OBJC_METH_VAR_TYPE_.128:              ; @OBJC_METH_VAR_TYPE_.128
 	.asciz	"{CGRect={CGPoint=dd}{CGSize=dd}}16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.130:              ; @OBJC_METH_VAR_TYPE_.130
+l_OBJC_METH_VAR_TYPE_.129:              ; @OBJC_METH_VAR_TYPE_.129
 	.asciz	"v48@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.131:              ; @OBJC_METH_VAR_NAME_.131
+l_OBJC_METH_VAR_NAME_.130:              ; @OBJC_METH_VAR_NAME_.130
 	.asciz	"minButtonFrame"
 
-l_OBJC_METH_VAR_NAME_.132:              ; @OBJC_METH_VAR_NAME_.132
+l_OBJC_METH_VAR_NAME_.131:              ; @OBJC_METH_VAR_NAME_.131
 	.asciz	"maxButtonFrame"
 
-l_OBJC_METH_VAR_NAME_.133:              ; @OBJC_METH_VAR_NAME_.133
+l_OBJC_METH_VAR_NAME_.132:              ; @OBJC_METH_VAR_NAME_.132
 	.asciz	"stretchButtonFrame"
 
-l_OBJC_METH_VAR_NAME_.134:              ; @OBJC_METH_VAR_NAME_.134
+l_OBJC_METH_VAR_NAME_.133:              ; @OBJC_METH_VAR_NAME_.133
 	.asciz	"titleLabelFrame"
 
-l_OBJC_METH_VAR_NAME_.135:              ; @OBJC_METH_VAR_NAME_.135
+l_OBJC_METH_VAR_NAME_.134:              ; @OBJC_METH_VAR_NAME_.134
 	.asciz	"closeButtonCornerRadius"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.136:              ; @OBJC_METH_VAR_TYPE_.136
+l_OBJC_METH_VAR_TYPE_.135:              ; @OBJC_METH_VAR_TYPE_.135
 	.asciz	"d16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.137:              ; @OBJC_METH_VAR_TYPE_.137
+l_OBJC_METH_VAR_TYPE_.136:              ; @OBJC_METH_VAR_TYPE_.136
 	.asciz	"v24@0:8d16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.138:              ; @OBJC_METH_VAR_NAME_.138
+l_OBJC_METH_VAR_NAME_.137:              ; @OBJC_METH_VAR_NAME_.137
 	.asciz	"minButtonCornerRadius"
 
-l_OBJC_METH_VAR_NAME_.139:              ; @OBJC_METH_VAR_NAME_.139
+l_OBJC_METH_VAR_NAME_.138:              ; @OBJC_METH_VAR_NAME_.138
 	.asciz	"maxButtonCornerRadius"
 
-l_OBJC_METH_VAR_NAME_.140:              ; @OBJC_METH_VAR_NAME_.140
+l_OBJC_METH_VAR_NAME_.139:              ; @OBJC_METH_VAR_NAME_.139
 	.asciz	"stretchButtonCornerRadius"
 
-l_OBJC_METH_VAR_NAME_.141:              ; @OBJC_METH_VAR_NAME_.141
+l_OBJC_METH_VAR_NAME_.140:              ; @OBJC_METH_VAR_NAME_.140
 	.asciz	"closeButtonAnchor"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.142:              ; @OBJC_METH_VAR_TYPE_.142
+l_OBJC_METH_VAR_TYPE_.141:              ; @OBJC_METH_VAR_TYPE_.141
 	.asciz	"q16@0:8"
 
-l_OBJC_METH_VAR_TYPE_.143:              ; @OBJC_METH_VAR_TYPE_.143
+l_OBJC_METH_VAR_TYPE_.142:              ; @OBJC_METH_VAR_TYPE_.142
 	.asciz	"v24@0:8q16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.144:              ; @OBJC_METH_VAR_NAME_.144
+l_OBJC_METH_VAR_NAME_.143:              ; @OBJC_METH_VAR_NAME_.143
 	.asciz	"minButtonAnchor"
 
-l_OBJC_METH_VAR_NAME_.145:              ; @OBJC_METH_VAR_NAME_.145
+l_OBJC_METH_VAR_NAME_.144:              ; @OBJC_METH_VAR_NAME_.144
 	.asciz	"maxButtonAnchor"
 
-l_OBJC_METH_VAR_NAME_.146:              ; @OBJC_METH_VAR_NAME_.146
+l_OBJC_METH_VAR_NAME_.145:              ; @OBJC_METH_VAR_NAME_.145
 	.asciz	"stretchButtonAnchor"
 
-l_OBJC_METH_VAR_NAME_.147:              ; @OBJC_METH_VAR_NAME_.147
+l_OBJC_METH_VAR_NAME_.146:              ; @OBJC_METH_VAR_NAME_.146
 	.asciz	"sizeChangerFrame"
 
-l_OBJC_METH_VAR_NAME_.148:              ; @OBJC_METH_VAR_NAME_.148
+l_OBJC_METH_VAR_NAME_.147:              ; @OBJC_METH_VAR_NAME_.147
 	.asciz	".cxx_destruct"
 
 	.section	__DATA,__objc_const
@@ -2869,145 +2740,145 @@ __OBJC_$_INSTANCE_METHODS_MWThemeManager:
 	.long	24                              ; 0x18
 	.long	47                              ; 0x2f
 	.quad	l_OBJC_METH_VAR_NAME_
-	.quad	l_OBJC_METH_VAR_TYPE_.122
+	.quad	l_OBJC_METH_VAR_TYPE_.121
 	.quad	"-[MWThemeManager reload]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.15
-	.quad	l_OBJC_METH_VAR_TYPE_.122
+	.quad	l_OBJC_METH_VAR_TYPE_.121
 	.quad	"-[MWThemeManager loadDefaults]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.123
+	.quad	l_OBJC_METH_VAR_NAME_.122
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWThemeManager closeButtonColor]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.40
-	.quad	l_OBJC_METH_VAR_TYPE_.124
+	.quad	l_OBJC_METH_VAR_TYPE_.123
 	.quad	"-[MWThemeManager setCloseButtonColor:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.125
+	.quad	l_OBJC_METH_VAR_NAME_.124
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWThemeManager minButtonColor]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.42
-	.quad	l_OBJC_METH_VAR_TYPE_.124
+	.quad	l_OBJC_METH_VAR_TYPE_.123
 	.quad	"-[MWThemeManager setMinButtonColor:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.126
+	.quad	l_OBJC_METH_VAR_NAME_.125
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWThemeManager maxButtonColor]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.44
-	.quad	l_OBJC_METH_VAR_TYPE_.124
+	.quad	l_OBJC_METH_VAR_TYPE_.123
 	.quad	"-[MWThemeManager setMaxButtonColor:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.110
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWThemeManager titleBarColor]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.46
-	.quad	l_OBJC_METH_VAR_TYPE_.124
+	.quad	l_OBJC_METH_VAR_TYPE_.123
 	.quad	"-[MWThemeManager setTitleBarColor:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.112
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWThemeManager titleLabelColor]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.48
-	.quad	l_OBJC_METH_VAR_TYPE_.124
+	.quad	l_OBJC_METH_VAR_TYPE_.123
 	.quad	"-[MWThemeManager setTitleLabelColor:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.127
+	.quad	l_OBJC_METH_VAR_NAME_.126
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWThemeManager stretchButtonColor]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.50
-	.quad	l_OBJC_METH_VAR_TYPE_.124
+	.quad	l_OBJC_METH_VAR_TYPE_.123
 	.quad	"-[MWThemeManager setStretchButtonColor:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.128
-	.quad	l_OBJC_METH_VAR_TYPE_.129
+	.quad	l_OBJC_METH_VAR_NAME_.127
+	.quad	l_OBJC_METH_VAR_TYPE_.128
 	.quad	"-[MWThemeManager closeButtonFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.55
-	.quad	l_OBJC_METH_VAR_TYPE_.130
-	.quad	"-[MWThemeManager setCloseButtonFrame:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.131
 	.quad	l_OBJC_METH_VAR_TYPE_.129
+	.quad	"-[MWThemeManager setCloseButtonFrame:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.130
+	.quad	l_OBJC_METH_VAR_TYPE_.128
 	.quad	"-[MWThemeManager minButtonFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.57
-	.quad	l_OBJC_METH_VAR_TYPE_.130
-	.quad	"-[MWThemeManager setMinButtonFrame:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.132
 	.quad	l_OBJC_METH_VAR_TYPE_.129
+	.quad	"-[MWThemeManager setMinButtonFrame:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.131
+	.quad	l_OBJC_METH_VAR_TYPE_.128
 	.quad	"-[MWThemeManager maxButtonFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.59
-	.quad	l_OBJC_METH_VAR_TYPE_.130
-	.quad	"-[MWThemeManager setMaxButtonFrame:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.133
 	.quad	l_OBJC_METH_VAR_TYPE_.129
+	.quad	"-[MWThemeManager setMaxButtonFrame:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.132
+	.quad	l_OBJC_METH_VAR_TYPE_.128
 	.quad	"-[MWThemeManager stretchButtonFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.61
-	.quad	l_OBJC_METH_VAR_TYPE_.130
-	.quad	"-[MWThemeManager setStretchButtonFrame:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.134
 	.quad	l_OBJC_METH_VAR_TYPE_.129
+	.quad	"-[MWThemeManager setStretchButtonFrame:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.133
+	.quad	l_OBJC_METH_VAR_TYPE_.128
 	.quad	"-[MWThemeManager titleLabelFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.63
-	.quad	l_OBJC_METH_VAR_TYPE_.130
+	.quad	l_OBJC_METH_VAR_TYPE_.129
 	.quad	"-[MWThemeManager setTitleLabelFrame:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.135
-	.quad	l_OBJC_METH_VAR_TYPE_.136
+	.quad	l_OBJC_METH_VAR_NAME_.134
+	.quad	l_OBJC_METH_VAR_TYPE_.135
 	.quad	"-[MWThemeManager closeButtonCornerRadius]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.70
-	.quad	l_OBJC_METH_VAR_TYPE_.137
-	.quad	"-[MWThemeManager setCloseButtonCornerRadius:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.138
 	.quad	l_OBJC_METH_VAR_TYPE_.136
+	.quad	"-[MWThemeManager setCloseButtonCornerRadius:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.137
+	.quad	l_OBJC_METH_VAR_TYPE_.135
 	.quad	"-[MWThemeManager minButtonCornerRadius]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.72
-	.quad	l_OBJC_METH_VAR_TYPE_.137
-	.quad	"-[MWThemeManager setMinButtonCornerRadius:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.139
 	.quad	l_OBJC_METH_VAR_TYPE_.136
+	.quad	"-[MWThemeManager setMinButtonCornerRadius:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.138
+	.quad	l_OBJC_METH_VAR_TYPE_.135
 	.quad	"-[MWThemeManager maxButtonCornerRadius]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.74
-	.quad	l_OBJC_METH_VAR_TYPE_.137
-	.quad	"-[MWThemeManager setMaxButtonCornerRadius:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.140
 	.quad	l_OBJC_METH_VAR_TYPE_.136
+	.quad	"-[MWThemeManager setMaxButtonCornerRadius:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.139
+	.quad	l_OBJC_METH_VAR_TYPE_.135
 	.quad	"-[MWThemeManager stretchButtonCornerRadius]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.76
-	.quad	l_OBJC_METH_VAR_TYPE_.137
+	.quad	l_OBJC_METH_VAR_TYPE_.136
 	.quad	"-[MWThemeManager setStretchButtonCornerRadius:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.141
-	.quad	l_OBJC_METH_VAR_TYPE_.142
+	.quad	l_OBJC_METH_VAR_NAME_.140
+	.quad	l_OBJC_METH_VAR_TYPE_.141
 	.quad	"-[MWThemeManager closeButtonAnchor]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.83
-	.quad	l_OBJC_METH_VAR_TYPE_.143
-	.quad	"-[MWThemeManager setCloseButtonAnchor:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.144
 	.quad	l_OBJC_METH_VAR_TYPE_.142
+	.quad	"-[MWThemeManager setCloseButtonAnchor:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.143
+	.quad	l_OBJC_METH_VAR_TYPE_.141
 	.quad	"-[MWThemeManager minButtonAnchor]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.85
-	.quad	l_OBJC_METH_VAR_TYPE_.143
-	.quad	"-[MWThemeManager setMinButtonAnchor:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.145
 	.quad	l_OBJC_METH_VAR_TYPE_.142
+	.quad	"-[MWThemeManager setMinButtonAnchor:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.144
+	.quad	l_OBJC_METH_VAR_TYPE_.141
 	.quad	"-[MWThemeManager maxButtonAnchor]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.87
-	.quad	l_OBJC_METH_VAR_TYPE_.143
-	.quad	"-[MWThemeManager setMaxButtonAnchor:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.146
 	.quad	l_OBJC_METH_VAR_TYPE_.142
+	.quad	"-[MWThemeManager setMaxButtonAnchor:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.145
+	.quad	l_OBJC_METH_VAR_TYPE_.141
 	.quad	"-[MWThemeManager stretchButtonAnchor]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.89
-	.quad	l_OBJC_METH_VAR_TYPE_.143
+	.quad	l_OBJC_METH_VAR_TYPE_.142
 	.quad	"-[MWThemeManager setStretchButtonAnchor:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.96
-	.quad	l_OBJC_METH_VAR_TYPE_.136
+	.quad	l_OBJC_METH_VAR_TYPE_.135
 	.quad	"-[MWThemeManager titleBarHeight]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.94
-	.quad	l_OBJC_METH_VAR_TYPE_.137
+	.quad	l_OBJC_METH_VAR_TYPE_.136
 	.quad	"-[MWThemeManager setTitleBarHeight:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.103
-	.quad	l_OBJC_METH_VAR_TYPE_.136
+	.quad	l_OBJC_METH_VAR_TYPE_.135
 	.quad	"-[MWThemeManager titleLabelFontSize]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.101
-	.quad	l_OBJC_METH_VAR_TYPE_.137
+	.quad	l_OBJC_METH_VAR_TYPE_.136
 	.quad	"-[MWThemeManager setTitleLabelFontSize:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.147
-	.quad	l_OBJC_METH_VAR_TYPE_.129
+	.quad	l_OBJC_METH_VAR_NAME_.146
+	.quad	l_OBJC_METH_VAR_TYPE_.128
 	.quad	"-[MWThemeManager sizeChangerFrame]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.105
-	.quad	l_OBJC_METH_VAR_TYPE_.130
+	.quad	l_OBJC_METH_VAR_TYPE_.129
 	.quad	"-[MWThemeManager setSizeChangerFrame:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.148
-	.quad	l_OBJC_METH_VAR_TYPE_.122
+	.quad	l_OBJC_METH_VAR_NAME_.147
+	.quad	l_OBJC_METH_VAR_TYPE_.121
 	.quad	"-[MWThemeManager .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._closeButtonColor ; @"OBJC_IVAR_$_MWThemeManager._closeButtonColor"
@@ -3018,11 +2889,11 @@ _OBJC_IVAR_$_MWThemeManager._closeButtonColor:
 	.long	8                               ; 0x8
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.149:              ; @OBJC_METH_VAR_NAME_.149
+l_OBJC_METH_VAR_NAME_.148:              ; @OBJC_METH_VAR_NAME_.148
 	.asciz	"_closeButtonColor"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.150:              ; @OBJC_METH_VAR_TYPE_.150
+l_OBJC_METH_VAR_TYPE_.149:              ; @OBJC_METH_VAR_TYPE_.149
 	.asciz	"@\"UIColor\""
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._minButtonColor ; @"OBJC_IVAR_$_MWThemeManager._minButtonColor"
@@ -3033,7 +2904,7 @@ _OBJC_IVAR_$_MWThemeManager._minButtonColor:
 	.long	16                              ; 0x10
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.151:              ; @OBJC_METH_VAR_NAME_.151
+l_OBJC_METH_VAR_NAME_.150:              ; @OBJC_METH_VAR_NAME_.150
 	.asciz	"_minButtonColor"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._maxButtonColor ; @"OBJC_IVAR_$_MWThemeManager._maxButtonColor"
@@ -3044,7 +2915,7 @@ _OBJC_IVAR_$_MWThemeManager._maxButtonColor:
 	.long	24                              ; 0x18
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.152:              ; @OBJC_METH_VAR_NAME_.152
+l_OBJC_METH_VAR_NAME_.151:              ; @OBJC_METH_VAR_NAME_.151
 	.asciz	"_maxButtonColor"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._titleBarColor ; @"OBJC_IVAR_$_MWThemeManager._titleBarColor"
@@ -3055,7 +2926,7 @@ _OBJC_IVAR_$_MWThemeManager._titleBarColor:
 	.long	32                              ; 0x20
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.153:              ; @OBJC_METH_VAR_NAME_.153
+l_OBJC_METH_VAR_NAME_.152:              ; @OBJC_METH_VAR_NAME_.152
 	.asciz	"_titleBarColor"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._titleLabelColor ; @"OBJC_IVAR_$_MWThemeManager._titleLabelColor"
@@ -3066,7 +2937,7 @@ _OBJC_IVAR_$_MWThemeManager._titleLabelColor:
 	.long	40                              ; 0x28
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.154:              ; @OBJC_METH_VAR_NAME_.154
+l_OBJC_METH_VAR_NAME_.153:              ; @OBJC_METH_VAR_NAME_.153
 	.asciz	"_titleLabelColor"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._stretchButtonColor ; @"OBJC_IVAR_$_MWThemeManager._stretchButtonColor"
@@ -3077,7 +2948,7 @@ _OBJC_IVAR_$_MWThemeManager._stretchButtonColor:
 	.long	48                              ; 0x30
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.155:              ; @OBJC_METH_VAR_NAME_.155
+l_OBJC_METH_VAR_NAME_.154:              ; @OBJC_METH_VAR_NAME_.154
 	.asciz	"_stretchButtonColor"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._closeButtonCornerRadius ; @"OBJC_IVAR_$_MWThemeManager._closeButtonCornerRadius"
@@ -3088,11 +2959,11 @@ _OBJC_IVAR_$_MWThemeManager._closeButtonCornerRadius:
 	.long	56                              ; 0x38
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.156:              ; @OBJC_METH_VAR_NAME_.156
+l_OBJC_METH_VAR_NAME_.155:              ; @OBJC_METH_VAR_NAME_.155
 	.asciz	"_closeButtonCornerRadius"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.157:              ; @OBJC_METH_VAR_TYPE_.157
+l_OBJC_METH_VAR_TYPE_.156:              ; @OBJC_METH_VAR_TYPE_.156
 	.asciz	"d"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._minButtonCornerRadius ; @"OBJC_IVAR_$_MWThemeManager._minButtonCornerRadius"
@@ -3103,7 +2974,7 @@ _OBJC_IVAR_$_MWThemeManager._minButtonCornerRadius:
 	.long	64                              ; 0x40
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.158:              ; @OBJC_METH_VAR_NAME_.158
+l_OBJC_METH_VAR_NAME_.157:              ; @OBJC_METH_VAR_NAME_.157
 	.asciz	"_minButtonCornerRadius"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._maxButtonCornerRadius ; @"OBJC_IVAR_$_MWThemeManager._maxButtonCornerRadius"
@@ -3114,7 +2985,7 @@ _OBJC_IVAR_$_MWThemeManager._maxButtonCornerRadius:
 	.long	72                              ; 0x48
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.159:              ; @OBJC_METH_VAR_NAME_.159
+l_OBJC_METH_VAR_NAME_.158:              ; @OBJC_METH_VAR_NAME_.158
 	.asciz	"_maxButtonCornerRadius"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._stretchButtonCornerRadius ; @"OBJC_IVAR_$_MWThemeManager._stretchButtonCornerRadius"
@@ -3125,7 +2996,7 @@ _OBJC_IVAR_$_MWThemeManager._stretchButtonCornerRadius:
 	.long	80                              ; 0x50
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.160:              ; @OBJC_METH_VAR_NAME_.160
+l_OBJC_METH_VAR_NAME_.159:              ; @OBJC_METH_VAR_NAME_.159
 	.asciz	"_stretchButtonCornerRadius"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._closeButtonAnchor ; @"OBJC_IVAR_$_MWThemeManager._closeButtonAnchor"
@@ -3136,11 +3007,11 @@ _OBJC_IVAR_$_MWThemeManager._closeButtonAnchor:
 	.long	88                              ; 0x58
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.161:              ; @OBJC_METH_VAR_NAME_.161
+l_OBJC_METH_VAR_NAME_.160:              ; @OBJC_METH_VAR_NAME_.160
 	.asciz	"_closeButtonAnchor"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.162:              ; @OBJC_METH_VAR_TYPE_.162
+l_OBJC_METH_VAR_TYPE_.161:              ; @OBJC_METH_VAR_TYPE_.161
 	.asciz	"q"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._minButtonAnchor ; @"OBJC_IVAR_$_MWThemeManager._minButtonAnchor"
@@ -3151,7 +3022,7 @@ _OBJC_IVAR_$_MWThemeManager._minButtonAnchor:
 	.long	96                              ; 0x60
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.163:              ; @OBJC_METH_VAR_NAME_.163
+l_OBJC_METH_VAR_NAME_.162:              ; @OBJC_METH_VAR_NAME_.162
 	.asciz	"_minButtonAnchor"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._maxButtonAnchor ; @"OBJC_IVAR_$_MWThemeManager._maxButtonAnchor"
@@ -3162,7 +3033,7 @@ _OBJC_IVAR_$_MWThemeManager._maxButtonAnchor:
 	.long	104                             ; 0x68
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.164:              ; @OBJC_METH_VAR_NAME_.164
+l_OBJC_METH_VAR_NAME_.163:              ; @OBJC_METH_VAR_NAME_.163
 	.asciz	"_maxButtonAnchor"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._stretchButtonAnchor ; @"OBJC_IVAR_$_MWThemeManager._stretchButtonAnchor"
@@ -3173,7 +3044,7 @@ _OBJC_IVAR_$_MWThemeManager._stretchButtonAnchor:
 	.long	112                             ; 0x70
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.165:              ; @OBJC_METH_VAR_NAME_.165
+l_OBJC_METH_VAR_NAME_.164:              ; @OBJC_METH_VAR_NAME_.164
 	.asciz	"_stretchButtonAnchor"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._titleBarHeight ; @"OBJC_IVAR_$_MWThemeManager._titleBarHeight"
@@ -3184,7 +3055,7 @@ _OBJC_IVAR_$_MWThemeManager._titleBarHeight:
 	.long	120                             ; 0x78
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.166:              ; @OBJC_METH_VAR_NAME_.166
+l_OBJC_METH_VAR_NAME_.165:              ; @OBJC_METH_VAR_NAME_.165
 	.asciz	"_titleBarHeight"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._titleLabelFontSize ; @"OBJC_IVAR_$_MWThemeManager._titleLabelFontSize"
@@ -3195,7 +3066,7 @@ _OBJC_IVAR_$_MWThemeManager._titleLabelFontSize:
 	.long	128                             ; 0x80
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.167:              ; @OBJC_METH_VAR_NAME_.167
+l_OBJC_METH_VAR_NAME_.166:              ; @OBJC_METH_VAR_NAME_.166
 	.asciz	"_titleLabelFontSize"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._closeButtonFrame ; @"OBJC_IVAR_$_MWThemeManager._closeButtonFrame"
@@ -3206,11 +3077,11 @@ _OBJC_IVAR_$_MWThemeManager._closeButtonFrame:
 	.long	136                             ; 0x88
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.168:              ; @OBJC_METH_VAR_NAME_.168
+l_OBJC_METH_VAR_NAME_.167:              ; @OBJC_METH_VAR_NAME_.167
 	.asciz	"_closeButtonFrame"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.169:              ; @OBJC_METH_VAR_TYPE_.169
+l_OBJC_METH_VAR_TYPE_.168:              ; @OBJC_METH_VAR_TYPE_.168
 	.asciz	"{CGRect=\"origin\"{CGPoint=\"x\"d\"y\"d}\"size\"{CGSize=\"width\"d\"height\"d}}"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._minButtonFrame ; @"OBJC_IVAR_$_MWThemeManager._minButtonFrame"
@@ -3221,7 +3092,7 @@ _OBJC_IVAR_$_MWThemeManager._minButtonFrame:
 	.long	168                             ; 0xa8
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.170:              ; @OBJC_METH_VAR_NAME_.170
+l_OBJC_METH_VAR_NAME_.169:              ; @OBJC_METH_VAR_NAME_.169
 	.asciz	"_minButtonFrame"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._maxButtonFrame ; @"OBJC_IVAR_$_MWThemeManager._maxButtonFrame"
@@ -3232,7 +3103,7 @@ _OBJC_IVAR_$_MWThemeManager._maxButtonFrame:
 	.long	200                             ; 0xc8
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.171:              ; @OBJC_METH_VAR_NAME_.171
+l_OBJC_METH_VAR_NAME_.170:              ; @OBJC_METH_VAR_NAME_.170
 	.asciz	"_maxButtonFrame"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._stretchButtonFrame ; @"OBJC_IVAR_$_MWThemeManager._stretchButtonFrame"
@@ -3243,7 +3114,7 @@ _OBJC_IVAR_$_MWThemeManager._stretchButtonFrame:
 	.long	232                             ; 0xe8
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.172:              ; @OBJC_METH_VAR_NAME_.172
+l_OBJC_METH_VAR_NAME_.171:              ; @OBJC_METH_VAR_NAME_.171
 	.asciz	"_stretchButtonFrame"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._titleLabelFrame ; @"OBJC_IVAR_$_MWThemeManager._titleLabelFrame"
@@ -3254,7 +3125,7 @@ _OBJC_IVAR_$_MWThemeManager._titleLabelFrame:
 	.long	264                             ; 0x108
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.173:              ; @OBJC_METH_VAR_NAME_.173
+l_OBJC_METH_VAR_NAME_.172:              ; @OBJC_METH_VAR_NAME_.172
 	.asciz	"_titleLabelFrame"
 
 	.private_extern	_OBJC_IVAR_$_MWThemeManager._sizeChangerFrame ; @"OBJC_IVAR_$_MWThemeManager._sizeChangerFrame"
@@ -3265,7 +3136,7 @@ _OBJC_IVAR_$_MWThemeManager._sizeChangerFrame:
 	.long	296                             ; 0x128
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.174:              ; @OBJC_METH_VAR_NAME_.174
+l_OBJC_METH_VAR_NAME_.173:              ; @OBJC_METH_VAR_NAME_.173
 	.asciz	"_sizeChangerFrame"
 
 	.section	__DATA,__objc_const
@@ -3274,113 +3145,113 @@ __OBJC_$_INSTANCE_VARIABLES_MWThemeManager:
 	.long	32                              ; 0x20
 	.long	22                              ; 0x16
 	.quad	_OBJC_IVAR_$_MWThemeManager._closeButtonColor
-	.quad	l_OBJC_METH_VAR_NAME_.149
-	.quad	l_OBJC_METH_VAR_TYPE_.150
+	.quad	l_OBJC_METH_VAR_NAME_.148
+	.quad	l_OBJC_METH_VAR_TYPE_.149
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._minButtonColor
-	.quad	l_OBJC_METH_VAR_NAME_.151
-	.quad	l_OBJC_METH_VAR_TYPE_.150
+	.quad	l_OBJC_METH_VAR_NAME_.150
+	.quad	l_OBJC_METH_VAR_TYPE_.149
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._maxButtonColor
-	.quad	l_OBJC_METH_VAR_NAME_.152
-	.quad	l_OBJC_METH_VAR_TYPE_.150
+	.quad	l_OBJC_METH_VAR_NAME_.151
+	.quad	l_OBJC_METH_VAR_TYPE_.149
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._titleBarColor
-	.quad	l_OBJC_METH_VAR_NAME_.153
-	.quad	l_OBJC_METH_VAR_TYPE_.150
+	.quad	l_OBJC_METH_VAR_NAME_.152
+	.quad	l_OBJC_METH_VAR_TYPE_.149
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._titleLabelColor
-	.quad	l_OBJC_METH_VAR_NAME_.154
-	.quad	l_OBJC_METH_VAR_TYPE_.150
+	.quad	l_OBJC_METH_VAR_NAME_.153
+	.quad	l_OBJC_METH_VAR_TYPE_.149
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._stretchButtonColor
-	.quad	l_OBJC_METH_VAR_NAME_.155
-	.quad	l_OBJC_METH_VAR_TYPE_.150
+	.quad	l_OBJC_METH_VAR_NAME_.154
+	.quad	l_OBJC_METH_VAR_TYPE_.149
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._closeButtonCornerRadius
-	.quad	l_OBJC_METH_VAR_NAME_.156
-	.quad	l_OBJC_METH_VAR_TYPE_.157
+	.quad	l_OBJC_METH_VAR_NAME_.155
+	.quad	l_OBJC_METH_VAR_TYPE_.156
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._minButtonCornerRadius
-	.quad	l_OBJC_METH_VAR_NAME_.158
-	.quad	l_OBJC_METH_VAR_TYPE_.157
+	.quad	l_OBJC_METH_VAR_NAME_.157
+	.quad	l_OBJC_METH_VAR_TYPE_.156
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._maxButtonCornerRadius
-	.quad	l_OBJC_METH_VAR_NAME_.159
-	.quad	l_OBJC_METH_VAR_TYPE_.157
+	.quad	l_OBJC_METH_VAR_NAME_.158
+	.quad	l_OBJC_METH_VAR_TYPE_.156
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._stretchButtonCornerRadius
-	.quad	l_OBJC_METH_VAR_NAME_.160
-	.quad	l_OBJC_METH_VAR_TYPE_.157
+	.quad	l_OBJC_METH_VAR_NAME_.159
+	.quad	l_OBJC_METH_VAR_TYPE_.156
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._closeButtonAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.161
-	.quad	l_OBJC_METH_VAR_TYPE_.162
+	.quad	l_OBJC_METH_VAR_NAME_.160
+	.quad	l_OBJC_METH_VAR_TYPE_.161
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._minButtonAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.163
-	.quad	l_OBJC_METH_VAR_TYPE_.162
+	.quad	l_OBJC_METH_VAR_NAME_.162
+	.quad	l_OBJC_METH_VAR_TYPE_.161
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._maxButtonAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.164
-	.quad	l_OBJC_METH_VAR_TYPE_.162
+	.quad	l_OBJC_METH_VAR_NAME_.163
+	.quad	l_OBJC_METH_VAR_TYPE_.161
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._stretchButtonAnchor
-	.quad	l_OBJC_METH_VAR_NAME_.165
-	.quad	l_OBJC_METH_VAR_TYPE_.162
+	.quad	l_OBJC_METH_VAR_NAME_.164
+	.quad	l_OBJC_METH_VAR_TYPE_.161
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._titleBarHeight
-	.quad	l_OBJC_METH_VAR_NAME_.166
-	.quad	l_OBJC_METH_VAR_TYPE_.157
+	.quad	l_OBJC_METH_VAR_NAME_.165
+	.quad	l_OBJC_METH_VAR_TYPE_.156
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._titleLabelFontSize
-	.quad	l_OBJC_METH_VAR_NAME_.167
-	.quad	l_OBJC_METH_VAR_TYPE_.157
+	.quad	l_OBJC_METH_VAR_NAME_.166
+	.quad	l_OBJC_METH_VAR_TYPE_.156
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWThemeManager._closeButtonFrame
-	.quad	l_OBJC_METH_VAR_NAME_.168
-	.quad	l_OBJC_METH_VAR_TYPE_.169
+	.quad	l_OBJC_METH_VAR_NAME_.167
+	.quad	l_OBJC_METH_VAR_TYPE_.168
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 	.quad	_OBJC_IVAR_$_MWThemeManager._minButtonFrame
-	.quad	l_OBJC_METH_VAR_NAME_.170
-	.quad	l_OBJC_METH_VAR_TYPE_.169
+	.quad	l_OBJC_METH_VAR_NAME_.169
+	.quad	l_OBJC_METH_VAR_TYPE_.168
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 	.quad	_OBJC_IVAR_$_MWThemeManager._maxButtonFrame
-	.quad	l_OBJC_METH_VAR_NAME_.171
-	.quad	l_OBJC_METH_VAR_TYPE_.169
+	.quad	l_OBJC_METH_VAR_NAME_.170
+	.quad	l_OBJC_METH_VAR_TYPE_.168
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 	.quad	_OBJC_IVAR_$_MWThemeManager._stretchButtonFrame
-	.quad	l_OBJC_METH_VAR_NAME_.172
-	.quad	l_OBJC_METH_VAR_TYPE_.169
+	.quad	l_OBJC_METH_VAR_NAME_.171
+	.quad	l_OBJC_METH_VAR_TYPE_.168
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 	.quad	_OBJC_IVAR_$_MWThemeManager._titleLabelFrame
-	.quad	l_OBJC_METH_VAR_NAME_.173
-	.quad	l_OBJC_METH_VAR_TYPE_.169
+	.quad	l_OBJC_METH_VAR_NAME_.172
+	.quad	l_OBJC_METH_VAR_TYPE_.168
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 	.quad	_OBJC_IVAR_$_MWThemeManager._sizeChangerFrame
-	.quad	l_OBJC_METH_VAR_NAME_.174
-	.quad	l_OBJC_METH_VAR_TYPE_.169
+	.quad	l_OBJC_METH_VAR_NAME_.173
+	.quad	l_OBJC_METH_VAR_TYPE_.168
 	.long	3                               ; 0x3
 	.long	32                              ; 0x20
 
@@ -3388,133 +3259,133 @@ __OBJC_$_INSTANCE_VARIABLES_MWThemeManager:
 l_OBJC_PROP_NAME_ATTR_:                 ; @OBJC_PROP_NAME_ATTR_
 	.asciz	"closeButtonColor"
 
-l_OBJC_PROP_NAME_ATTR_.175:             ; @OBJC_PROP_NAME_ATTR_.175
+l_OBJC_PROP_NAME_ATTR_.174:             ; @OBJC_PROP_NAME_ATTR_.174
 	.asciz	"T@\"UIColor\",&,N,V_closeButtonColor"
 
-l_OBJC_PROP_NAME_ATTR_.176:             ; @OBJC_PROP_NAME_ATTR_.176
+l_OBJC_PROP_NAME_ATTR_.175:             ; @OBJC_PROP_NAME_ATTR_.175
 	.asciz	"minButtonColor"
 
-l_OBJC_PROP_NAME_ATTR_.177:             ; @OBJC_PROP_NAME_ATTR_.177
+l_OBJC_PROP_NAME_ATTR_.176:             ; @OBJC_PROP_NAME_ATTR_.176
 	.asciz	"T@\"UIColor\",&,N,V_minButtonColor"
 
-l_OBJC_PROP_NAME_ATTR_.178:             ; @OBJC_PROP_NAME_ATTR_.178
+l_OBJC_PROP_NAME_ATTR_.177:             ; @OBJC_PROP_NAME_ATTR_.177
 	.asciz	"maxButtonColor"
 
-l_OBJC_PROP_NAME_ATTR_.179:             ; @OBJC_PROP_NAME_ATTR_.179
+l_OBJC_PROP_NAME_ATTR_.178:             ; @OBJC_PROP_NAME_ATTR_.178
 	.asciz	"T@\"UIColor\",&,N,V_maxButtonColor"
 
-l_OBJC_PROP_NAME_ATTR_.180:             ; @OBJC_PROP_NAME_ATTR_.180
+l_OBJC_PROP_NAME_ATTR_.179:             ; @OBJC_PROP_NAME_ATTR_.179
 	.asciz	"titleBarColor"
 
-l_OBJC_PROP_NAME_ATTR_.181:             ; @OBJC_PROP_NAME_ATTR_.181
+l_OBJC_PROP_NAME_ATTR_.180:             ; @OBJC_PROP_NAME_ATTR_.180
 	.asciz	"T@\"UIColor\",&,N,V_titleBarColor"
 
-l_OBJC_PROP_NAME_ATTR_.182:             ; @OBJC_PROP_NAME_ATTR_.182
+l_OBJC_PROP_NAME_ATTR_.181:             ; @OBJC_PROP_NAME_ATTR_.181
 	.asciz	"titleLabelColor"
 
-l_OBJC_PROP_NAME_ATTR_.183:             ; @OBJC_PROP_NAME_ATTR_.183
+l_OBJC_PROP_NAME_ATTR_.182:             ; @OBJC_PROP_NAME_ATTR_.182
 	.asciz	"T@\"UIColor\",&,N,V_titleLabelColor"
 
-l_OBJC_PROP_NAME_ATTR_.184:             ; @OBJC_PROP_NAME_ATTR_.184
+l_OBJC_PROP_NAME_ATTR_.183:             ; @OBJC_PROP_NAME_ATTR_.183
 	.asciz	"stretchButtonColor"
 
-l_OBJC_PROP_NAME_ATTR_.185:             ; @OBJC_PROP_NAME_ATTR_.185
+l_OBJC_PROP_NAME_ATTR_.184:             ; @OBJC_PROP_NAME_ATTR_.184
 	.asciz	"T@\"UIColor\",&,N,V_stretchButtonColor"
 
-l_OBJC_PROP_NAME_ATTR_.186:             ; @OBJC_PROP_NAME_ATTR_.186
+l_OBJC_PROP_NAME_ATTR_.185:             ; @OBJC_PROP_NAME_ATTR_.185
 	.asciz	"closeButtonFrame"
 
-l_OBJC_PROP_NAME_ATTR_.187:             ; @OBJC_PROP_NAME_ATTR_.187
+l_OBJC_PROP_NAME_ATTR_.186:             ; @OBJC_PROP_NAME_ATTR_.186
 	.asciz	"T{CGRect={CGPoint=dd}{CGSize=dd}},N,V_closeButtonFrame"
 
-l_OBJC_PROP_NAME_ATTR_.188:             ; @OBJC_PROP_NAME_ATTR_.188
+l_OBJC_PROP_NAME_ATTR_.187:             ; @OBJC_PROP_NAME_ATTR_.187
 	.asciz	"minButtonFrame"
 
-l_OBJC_PROP_NAME_ATTR_.189:             ; @OBJC_PROP_NAME_ATTR_.189
+l_OBJC_PROP_NAME_ATTR_.188:             ; @OBJC_PROP_NAME_ATTR_.188
 	.asciz	"T{CGRect={CGPoint=dd}{CGSize=dd}},N,V_minButtonFrame"
 
-l_OBJC_PROP_NAME_ATTR_.190:             ; @OBJC_PROP_NAME_ATTR_.190
+l_OBJC_PROP_NAME_ATTR_.189:             ; @OBJC_PROP_NAME_ATTR_.189
 	.asciz	"maxButtonFrame"
 
-l_OBJC_PROP_NAME_ATTR_.191:             ; @OBJC_PROP_NAME_ATTR_.191
+l_OBJC_PROP_NAME_ATTR_.190:             ; @OBJC_PROP_NAME_ATTR_.190
 	.asciz	"T{CGRect={CGPoint=dd}{CGSize=dd}},N,V_maxButtonFrame"
 
-l_OBJC_PROP_NAME_ATTR_.192:             ; @OBJC_PROP_NAME_ATTR_.192
+l_OBJC_PROP_NAME_ATTR_.191:             ; @OBJC_PROP_NAME_ATTR_.191
 	.asciz	"stretchButtonFrame"
 
-l_OBJC_PROP_NAME_ATTR_.193:             ; @OBJC_PROP_NAME_ATTR_.193
+l_OBJC_PROP_NAME_ATTR_.192:             ; @OBJC_PROP_NAME_ATTR_.192
 	.asciz	"T{CGRect={CGPoint=dd}{CGSize=dd}},N,V_stretchButtonFrame"
 
-l_OBJC_PROP_NAME_ATTR_.194:             ; @OBJC_PROP_NAME_ATTR_.194
+l_OBJC_PROP_NAME_ATTR_.193:             ; @OBJC_PROP_NAME_ATTR_.193
 	.asciz	"titleLabelFrame"
 
-l_OBJC_PROP_NAME_ATTR_.195:             ; @OBJC_PROP_NAME_ATTR_.195
+l_OBJC_PROP_NAME_ATTR_.194:             ; @OBJC_PROP_NAME_ATTR_.194
 	.asciz	"T{CGRect={CGPoint=dd}{CGSize=dd}},N,V_titleLabelFrame"
 
-l_OBJC_PROP_NAME_ATTR_.196:             ; @OBJC_PROP_NAME_ATTR_.196
+l_OBJC_PROP_NAME_ATTR_.195:             ; @OBJC_PROP_NAME_ATTR_.195
 	.asciz	"closeButtonCornerRadius"
 
-l_OBJC_PROP_NAME_ATTR_.197:             ; @OBJC_PROP_NAME_ATTR_.197
+l_OBJC_PROP_NAME_ATTR_.196:             ; @OBJC_PROP_NAME_ATTR_.196
 	.asciz	"Td,N,V_closeButtonCornerRadius"
 
-l_OBJC_PROP_NAME_ATTR_.198:             ; @OBJC_PROP_NAME_ATTR_.198
+l_OBJC_PROP_NAME_ATTR_.197:             ; @OBJC_PROP_NAME_ATTR_.197
 	.asciz	"minButtonCornerRadius"
 
-l_OBJC_PROP_NAME_ATTR_.199:             ; @OBJC_PROP_NAME_ATTR_.199
+l_OBJC_PROP_NAME_ATTR_.198:             ; @OBJC_PROP_NAME_ATTR_.198
 	.asciz	"Td,N,V_minButtonCornerRadius"
 
-l_OBJC_PROP_NAME_ATTR_.200:             ; @OBJC_PROP_NAME_ATTR_.200
+l_OBJC_PROP_NAME_ATTR_.199:             ; @OBJC_PROP_NAME_ATTR_.199
 	.asciz	"maxButtonCornerRadius"
 
-l_OBJC_PROP_NAME_ATTR_.201:             ; @OBJC_PROP_NAME_ATTR_.201
+l_OBJC_PROP_NAME_ATTR_.200:             ; @OBJC_PROP_NAME_ATTR_.200
 	.asciz	"Td,N,V_maxButtonCornerRadius"
 
-l_OBJC_PROP_NAME_ATTR_.202:             ; @OBJC_PROP_NAME_ATTR_.202
+l_OBJC_PROP_NAME_ATTR_.201:             ; @OBJC_PROP_NAME_ATTR_.201
 	.asciz	"stretchButtonCornerRadius"
 
-l_OBJC_PROP_NAME_ATTR_.203:             ; @OBJC_PROP_NAME_ATTR_.203
+l_OBJC_PROP_NAME_ATTR_.202:             ; @OBJC_PROP_NAME_ATTR_.202
 	.asciz	"Td,N,V_stretchButtonCornerRadius"
 
-l_OBJC_PROP_NAME_ATTR_.204:             ; @OBJC_PROP_NAME_ATTR_.204
+l_OBJC_PROP_NAME_ATTR_.203:             ; @OBJC_PROP_NAME_ATTR_.203
 	.asciz	"closeButtonAnchor"
 
-l_OBJC_PROP_NAME_ATTR_.205:             ; @OBJC_PROP_NAME_ATTR_.205
+l_OBJC_PROP_NAME_ATTR_.204:             ; @OBJC_PROP_NAME_ATTR_.204
 	.asciz	"Tq,N,V_closeButtonAnchor"
 
-l_OBJC_PROP_NAME_ATTR_.206:             ; @OBJC_PROP_NAME_ATTR_.206
+l_OBJC_PROP_NAME_ATTR_.205:             ; @OBJC_PROP_NAME_ATTR_.205
 	.asciz	"minButtonAnchor"
 
-l_OBJC_PROP_NAME_ATTR_.207:             ; @OBJC_PROP_NAME_ATTR_.207
+l_OBJC_PROP_NAME_ATTR_.206:             ; @OBJC_PROP_NAME_ATTR_.206
 	.asciz	"Tq,N,V_minButtonAnchor"
 
-l_OBJC_PROP_NAME_ATTR_.208:             ; @OBJC_PROP_NAME_ATTR_.208
+l_OBJC_PROP_NAME_ATTR_.207:             ; @OBJC_PROP_NAME_ATTR_.207
 	.asciz	"maxButtonAnchor"
 
-l_OBJC_PROP_NAME_ATTR_.209:             ; @OBJC_PROP_NAME_ATTR_.209
+l_OBJC_PROP_NAME_ATTR_.208:             ; @OBJC_PROP_NAME_ATTR_.208
 	.asciz	"Tq,N,V_maxButtonAnchor"
 
-l_OBJC_PROP_NAME_ATTR_.210:             ; @OBJC_PROP_NAME_ATTR_.210
+l_OBJC_PROP_NAME_ATTR_.209:             ; @OBJC_PROP_NAME_ATTR_.209
 	.asciz	"stretchButtonAnchor"
 
-l_OBJC_PROP_NAME_ATTR_.211:             ; @OBJC_PROP_NAME_ATTR_.211
+l_OBJC_PROP_NAME_ATTR_.210:             ; @OBJC_PROP_NAME_ATTR_.210
 	.asciz	"Tq,N,V_stretchButtonAnchor"
 
-l_OBJC_PROP_NAME_ATTR_.212:             ; @OBJC_PROP_NAME_ATTR_.212
+l_OBJC_PROP_NAME_ATTR_.211:             ; @OBJC_PROP_NAME_ATTR_.211
 	.asciz	"titleBarHeight"
 
-l_OBJC_PROP_NAME_ATTR_.213:             ; @OBJC_PROP_NAME_ATTR_.213
+l_OBJC_PROP_NAME_ATTR_.212:             ; @OBJC_PROP_NAME_ATTR_.212
 	.asciz	"Td,N,V_titleBarHeight"
 
-l_OBJC_PROP_NAME_ATTR_.214:             ; @OBJC_PROP_NAME_ATTR_.214
+l_OBJC_PROP_NAME_ATTR_.213:             ; @OBJC_PROP_NAME_ATTR_.213
 	.asciz	"titleLabelFontSize"
 
-l_OBJC_PROP_NAME_ATTR_.215:             ; @OBJC_PROP_NAME_ATTR_.215
+l_OBJC_PROP_NAME_ATTR_.214:             ; @OBJC_PROP_NAME_ATTR_.214
 	.asciz	"Td,N,V_titleLabelFontSize"
 
-l_OBJC_PROP_NAME_ATTR_.216:             ; @OBJC_PROP_NAME_ATTR_.216
+l_OBJC_PROP_NAME_ATTR_.215:             ; @OBJC_PROP_NAME_ATTR_.215
 	.asciz	"sizeChangerFrame"
 
-l_OBJC_PROP_NAME_ATTR_.217:             ; @OBJC_PROP_NAME_ATTR_.217
+l_OBJC_PROP_NAME_ATTR_.216:             ; @OBJC_PROP_NAME_ATTR_.216
 	.asciz	"T{CGRect={CGPoint=dd}{CGSize=dd}},N,V_sizeChangerFrame"
 
 	.section	__DATA,__objc_const
@@ -3523,6 +3394,7 @@ __OBJC_$_PROP_LIST_MWThemeManager:
 	.long	16                              ; 0x10
 	.long	22                              ; 0x16
 	.quad	l_OBJC_PROP_NAME_ATTR_
+	.quad	l_OBJC_PROP_NAME_ATTR_.174
 	.quad	l_OBJC_PROP_NAME_ATTR_.175
 	.quad	l_OBJC_PROP_NAME_ATTR_.176
 	.quad	l_OBJC_PROP_NAME_ATTR_.177
@@ -3565,7 +3437,6 @@ __OBJC_$_PROP_LIST_MWThemeManager:
 	.quad	l_OBJC_PROP_NAME_ATTR_.214
 	.quad	l_OBJC_PROP_NAME_ATTR_.215
 	.quad	l_OBJC_PROP_NAME_ATTR_.216
-	.quad	l_OBJC_PROP_NAME_ATTR_.217
 
 	.p2align	3, 0x0                          ; @"_OBJC_CLASS_RO_$_MWThemeManager"
 __OBJC_CLASS_RO_$_MWThemeManager:
@@ -3573,8 +3444,8 @@ __OBJC_CLASS_RO_$_MWThemeManager:
 	.long	8                               ; 0x8
 	.long	328                             ; 0x148
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.121
-	.quad	l_OBJC_CLASS_NAME_.117
+	.quad	l_OBJC_LAYOUT_BITMAP_.120
+	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_MWThemeManager@AUTH(da,49936,addr)
 	.quad	0
 	.quad	__OBJC_$_INSTANCE_VARIABLES_MWThemeManager
@@ -3582,103 +3453,103 @@ __OBJC_CLASS_RO_$_MWThemeManager:
 	.quad	__OBJC_$_PROP_LIST_MWThemeManager
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.218:              ; @OBJC_METH_VAR_NAME_.218
+l_OBJC_METH_VAR_NAME_.217:              ; @OBJC_METH_VAR_NAME_.217
 	.asciz	"grayColor"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.219
-_OBJC_SELECTOR_REFERENCES_.219:
-	.quad	l_OBJC_METH_VAR_NAME_.218
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.218
+_OBJC_SELECTOR_REFERENCES_.218:
+	.quad	l_OBJC_METH_VAR_NAME_.217
 
 	.section	__TEXT,__cstring,cstring_literals
-l_.str.221:                             ; @.str.221
+l_.str.220:                             ; @.str.220
 	.asciz	"Red"
 
 	.section	__DATA,__cfstring
-	.p2align	3, 0x0                          ; @_unnamed_cfstring_.222
-l__unnamed_cfstring_.222:
+	.p2align	3, 0x0                          ; @_unnamed_cfstring_.221
+l__unnamed_cfstring_.221:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
 	.long	1992                            ; 0x7c8
 	.space	4
-	.quad	l_.str.221
+	.quad	l_.str.220
 	.quad	3                               ; 0x3
 
 	.section	__TEXT,__cstring,cstring_literals
-l_.str.224:                             ; @.str.224
+l_.str.223:                             ; @.str.223
 	.asciz	"Green"
 
 	.section	__DATA,__cfstring
-	.p2align	3, 0x0                          ; @_unnamed_cfstring_.225
-l__unnamed_cfstring_.225:
+	.p2align	3, 0x0                          ; @_unnamed_cfstring_.224
+l__unnamed_cfstring_.224:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
 	.long	1992                            ; 0x7c8
 	.space	4
-	.quad	l_.str.224
+	.quad	l_.str.223
 	.quad	5                               ; 0x5
 
 	.section	__TEXT,__cstring,cstring_literals
-l_.str.227:                             ; @.str.227
+l_.str.226:                             ; @.str.226
 	.asciz	"Blue"
 
 	.section	__DATA,__cfstring
-	.p2align	3, 0x0                          ; @_unnamed_cfstring_.228
-l__unnamed_cfstring_.228:
+	.p2align	3, 0x0                          ; @_unnamed_cfstring_.227
+l__unnamed_cfstring_.227:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
 	.long	1992                            ; 0x7c8
 	.space	4
-	.quad	l_.str.227
+	.quad	l_.str.226
 	.quad	4                               ; 0x4
 
 	.section	__TEXT,__cstring,cstring_literals
-l_.str.230:                             ; @.str.230
+l_.str.229:                             ; @.str.229
 	.asciz	"Alpha"
 
 	.section	__DATA,__cfstring
-	.p2align	3, 0x0                          ; @_unnamed_cfstring_.231
-l__unnamed_cfstring_.231:
+	.p2align	3, 0x0                          ; @_unnamed_cfstring_.230
+l__unnamed_cfstring_.230:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
 	.long	1992                            ; 0x7c8
 	.space	4
-	.quad	l_.str.230
+	.quad	l_.str.229
 	.quad	5                               ; 0x5
 
 	.section	__TEXT,__cstring,cstring_literals
-l_.str.233:                             ; @.str.233
+l_.str.232:                             ; @.str.232
 	.asciz	"X"
 
 	.section	__DATA,__cfstring
-	.p2align	3, 0x0                          ; @_unnamed_cfstring_.234
-l__unnamed_cfstring_.234:
+	.p2align	3, 0x0                          ; @_unnamed_cfstring_.233
+l__unnamed_cfstring_.233:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
 	.long	1992                            ; 0x7c8
 	.space	4
-	.quad	l_.str.233
+	.quad	l_.str.232
 	.quad	1                               ; 0x1
 
 	.section	__TEXT,__cstring,cstring_literals
-l_.str.236:                             ; @.str.236
+l_.str.235:                             ; @.str.235
 	.asciz	"Y"
 
 	.section	__DATA,__cfstring
-	.p2align	3, 0x0                          ; @_unnamed_cfstring_.237
-l__unnamed_cfstring_.237:
+	.p2align	3, 0x0                          ; @_unnamed_cfstring_.236
+l__unnamed_cfstring_.236:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
 	.long	1992                            ; 0x7c8
 	.space	4
-	.quad	l_.str.236
+	.quad	l_.str.235
 	.quad	1                               ; 0x1
 
 	.section	__TEXT,__cstring,cstring_literals
-l_.str.239:                             ; @.str.239
+l_.str.238:                             ; @.str.238
 	.asciz	"Width"
 
 	.section	__DATA,__cfstring
-	.p2align	3, 0x0                          ; @_unnamed_cfstring_.240
-l__unnamed_cfstring_.240:
+	.p2align	3, 0x0                          ; @_unnamed_cfstring_.239
+l__unnamed_cfstring_.239:
 	.quad	___CFConstantStringClassReference@AUTH(da,27361,addr)
 	.long	1992                            ; 0x7c8
 	.space	4
-	.quad	l_.str.239
+	.quad	l_.str.238
 	.quad	5                               ; 0x5
 
 	.section	__DATA,__objc_classlist,regular,no_dead_strip
@@ -3698,6 +3569,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

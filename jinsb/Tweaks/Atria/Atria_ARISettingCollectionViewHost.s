@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 3
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__text,regular,pure_instructions
@@ -513,33 +513,13 @@ Lloh83:
 "-[ARISettingCollectionViewHost setCollectionView:]": ; @"\01-[ARISettingCollectionViewHost setCollectionView:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
+	mov	x1, x2
 Lloh84:
 	adrp	x8, _OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView@PAGE
 Lloh85:
 	ldrsw	x8, [x8, _OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView@PAGEOFF]
-	add	x20, x0, x8
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20]
-	str	x19, [x20]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp1
-	brk	#0xc471
-Ltmp1:
-	b	_objc_release
+	add	x0, x0, x8
+	b	_objc_storeStrong
 	.loh AdrpLdr	Lloh84, Lloh85
 	.cfi_endproc
                                         ; -- End function
@@ -904,8 +884,8 @@ _OBJC_METACLASS_$_ARISettingCollectionViewHost:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_ARISettingCollectionViewHost@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.60:                  ; @OBJC_CLASS_NAME_.60
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.asciz	"\001"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
@@ -913,23 +893,23 @@ l_OBJC_METH_VAR_TYPE_:                  ; @OBJC_METH_VAR_TYPE_
 	.asciz	"@16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.61:               ; @OBJC_METH_VAR_NAME_.61
+l_OBJC_METH_VAR_NAME_.60:               ; @OBJC_METH_VAR_NAME_.60
 	.asciz	"setupGradient"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.62:               ; @OBJC_METH_VAR_TYPE_.62
+l_OBJC_METH_VAR_TYPE_.61:               ; @OBJC_METH_VAR_TYPE_.61
 	.asciz	"v16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.63:               ; @OBJC_METH_VAR_NAME_.63
+l_OBJC_METH_VAR_NAME_.62:               ; @OBJC_METH_VAR_NAME_.62
 	.asciz	"collectionView"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.64:               ; @OBJC_METH_VAR_TYPE_.64
+l_OBJC_METH_VAR_TYPE_.63:               ; @OBJC_METH_VAR_TYPE_.63
 	.asciz	"v24@0:8@16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.65:               ; @OBJC_METH_VAR_NAME_.65
+l_OBJC_METH_VAR_NAME_.64:               ; @OBJC_METH_VAR_NAME_.64
 	.asciz	".cxx_destruct"
 
 	.section	__DATA,__objc_const
@@ -940,25 +920,25 @@ __OBJC_$_INSTANCE_METHODS_ARISettingCollectionViewHost:
 	.quad	l_OBJC_METH_VAR_NAME_
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARISettingCollectionViewHost init]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.61
-	.quad	l_OBJC_METH_VAR_TYPE_.62
+	.quad	l_OBJC_METH_VAR_NAME_.60
+	.quad	l_OBJC_METH_VAR_TYPE_.61
 	.quad	"-[ARISettingCollectionViewHost setupGradient]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.63
+	.quad	l_OBJC_METH_VAR_NAME_.62
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARISettingCollectionViewHost collectionView]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.45
-	.quad	l_OBJC_METH_VAR_TYPE_.64
+	.quad	l_OBJC_METH_VAR_TYPE_.63
 	.quad	"-[ARISettingCollectionViewHost setCollectionView:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.65
-	.quad	l_OBJC_METH_VAR_TYPE_.62
+	.quad	l_OBJC_METH_VAR_NAME_.64
+	.quad	l_OBJC_METH_VAR_TYPE_.61
 	.quad	"-[ARISettingCollectionViewHost .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.66:               ; @OBJC_METH_VAR_NAME_.66
+l_OBJC_METH_VAR_NAME_.65:               ; @OBJC_METH_VAR_NAME_.65
 	.asciz	"_collectionView"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.67:               ; @OBJC_METH_VAR_TYPE_.67
+l_OBJC_METH_VAR_TYPE_.66:               ; @OBJC_METH_VAR_TYPE_.66
 	.asciz	"@\"UICollectionView\""
 
 	.section	__DATA,__objc_const
@@ -967,8 +947,8 @@ __OBJC_$_INSTANCE_VARIABLES_ARISettingCollectionViewHost:
 	.long	32                              ; 0x20
 	.long	1                               ; 0x1
 	.quad	_OBJC_IVAR_$_ARISettingCollectionViewHost._collectionView
-	.quad	l_OBJC_METH_VAR_NAME_.66
-	.quad	l_OBJC_METH_VAR_TYPE_.67
+	.quad	l_OBJC_METH_VAR_NAME_.65
+	.quad	l_OBJC_METH_VAR_TYPE_.66
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 
@@ -976,7 +956,7 @@ __OBJC_$_INSTANCE_VARIABLES_ARISettingCollectionViewHost:
 l_OBJC_PROP_NAME_ATTR_:                 ; @OBJC_PROP_NAME_ATTR_
 	.asciz	"collectionView"
 
-l_OBJC_PROP_NAME_ATTR_.68:              ; @OBJC_PROP_NAME_ATTR_.68
+l_OBJC_PROP_NAME_ATTR_.67:              ; @OBJC_PROP_NAME_ATTR_.67
 	.asciz	"T@\"UICollectionView\",&,N,V_collectionView"
 
 	.section	__DATA,__objc_const
@@ -985,7 +965,7 @@ __OBJC_$_PROP_LIST_ARISettingCollectionViewHost:
 	.long	16                              ; 0x10
 	.long	1                               ; 0x1
 	.quad	l_OBJC_PROP_NAME_ATTR_
-	.quad	l_OBJC_PROP_NAME_ATTR_.68
+	.quad	l_OBJC_PROP_NAME_ATTR_.67
 
 	.p2align	3, 0x0                          ; @"_OBJC_CLASS_RO_$_ARISettingCollectionViewHost"
 __OBJC_CLASS_RO_$_ARISettingCollectionViewHost:
@@ -993,7 +973,7 @@ __OBJC_CLASS_RO_$_ARISettingCollectionViewHost:
 	.long	8                               ; 0x8
 	.long	16                              ; 0x10
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.60
+	.quad	l_OBJC_LAYOUT_BITMAP_
 	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_ARISettingCollectionViewHost@AUTH(da,49936,addr)
 	.quad	0
@@ -1018,6 +998,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

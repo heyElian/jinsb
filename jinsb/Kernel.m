@@ -78,6 +78,7 @@ int kernel_run(void (*hook)(void)) {
     BOOL live = [NSProcessInfo.processInfo.arguments containsObject:@"klog"];
     krw_log_block_t logger = ^(NSString *line) {
         if ([line hasPrefix:@"KASLR DISCLOSURE"]) return;
+        if ([line hasPrefix:@"KASLR downloading"]) L(@"[K] downloading the kernelcache of this iOS version (about 25 MB, only the first time), please wait");
         NSString *text = [NSString stringWithFormat:@"[K] %6.2f %@", CFAbsoluteTimeGetCurrent() - gT0, line];
         if (live) app_log(text.UTF8String); else @synchronized (tail) { [tail addObject:text]; if (tail.count > 30) [tail removeObjectAtIndex:0]; }
     };
@@ -110,7 +111,8 @@ int kernel_run(void (*hook)(void)) {
         // ANE carrier: a bulk session makes reads 16-byte copies. The socket carrier reads directly.
         if (!gSocket) { if (krw_kread_bulk_session_begin() != KRWStatusOK) { L(@"[K] RESULT: fast kernel reads are not available on this device (%@)", krw_last_error()); break; } gBulk = 1; }
         uint64_t ro = 0, back = 0, task = 0;
-        gProc = find_proc();
+        // The list changes while it is walked (a process that starts or ends): a walk that did not get here is repeated.
+        gProc = find_proc(); for (int i = 0; i < 4 && !gProc; i++) { usleep(300000); gProc = find_proc(); }
         if (!gProc || fc_kread(gProc + gLayout.procROOffset, &ro, 8) || fc_kread(fc_strip(ro), &back, 8) || fc_kread(fc_strip(ro) + 8, &task, 8) ||
             ((fc_strip(back) ^ gProc) & 0x00ffffffffffffffull) || !kptr(fc_strip(task))) { L(@"[K] RESULT: own proc / task not found (proc 0x%llx ro 0x%llx task 0x%llx)", gProc, ro, task); }
         else { gTask = fc_strip(task); L(@"[K] %.1f s: proc 0x%llx task 0x%llx", CFAbsoluteTimeGetCurrent() - t0, gProc, gTask); hook(); rc = 0; }

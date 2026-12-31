@@ -13,7 +13,9 @@
     gradient.endPoint = CGPointMake(1.0, 0.5);
 
     gradient.frame = frame;
-    gradient.colors = @[ (id)[UIColor clearColor].CGColor, (id)[UIColor whiteColor].CGColor, (id)[UIColor whiteColor].CGColor, (id)[UIColor clearColor].CGColor ];
+    // jinsb: .CGColor is a plain pointer into SpringBoard here; an array would take it for an object of this app
+    id clear = rl_object_for_pointer([UIColor clearColor].CGColor), white = rl_object_for_pointer([UIColor whiteColor].CGColor);
+    if (clear && white) gradient.colors = @[ clear, white, white, clear ];
     gradient.locations = @[ @(0.0), @(0.05), @(0.9), @(1.0) ];
 }
 

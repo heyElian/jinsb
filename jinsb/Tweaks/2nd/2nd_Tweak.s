@@ -754,7 +754,7 @@ Lloh79:
 	mov	x0, x19
 	mov	x1, x20
 	bl	_objc_msgSend
-	cmp	x0, #16
+	cmp	x0, #20
 	b.ls	LBB8_3
 LBB8_2:
 	mov	w20, #0                         ; =0x0
@@ -1606,7 +1606,7 @@ _OBJC_CLASSLIST_REFERENCES_$_:
 
 	.section	__TEXT,__cstring,cstring_literals
 l_.str.24:                              ; @.str.24
-	.asciz	"^[\\p{L}.\\p{Z}]{0,8}\\d{1,2}[:.]\\d{2}[\\p{L}.\\p{Z}]{0,8}$"
+	.asciz	"^[\\p{L}.\\p{Z}]{0,8}\\d{1,2}[:.]\\d{2}([:.]\\d{2})?[\\p{L}.\\p{Z}]{0,8}$"
 
 	.section	__DATA,__cfstring
 	.p2align	3, 0x0                          ; @_unnamed_cfstring_.25
@@ -1615,7 +1615,7 @@ l__unnamed_cfstring_.25:
 	.long	1992                            ; 0x7c8
 	.space	4
 	.quad	l_.str.24
-	.quad	54                              ; 0x36
+	.quad	66                              ; 0x42
 
 	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.26:               ; @OBJC_METH_VAR_NAME_.26

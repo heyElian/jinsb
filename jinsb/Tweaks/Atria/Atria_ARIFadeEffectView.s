@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 3
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__text,regular,pure_instructions
@@ -7,15 +7,14 @@
 	.cfi_startproc
 ; %bb.0:
 	pacibsp
-	sub	sp, sp, #160
+	sub	sp, sp, #144
 	stp	d11, d10, [sp, #48]             ; 16-byte Folded Spill
 	stp	d9, d8, [sp, #64]               ; 16-byte Folded Spill
-	stp	x26, x25, [sp, #80]             ; 16-byte Folded Spill
-	stp	x24, x23, [sp, #96]             ; 16-byte Folded Spill
-	stp	x22, x21, [sp, #112]            ; 16-byte Folded Spill
-	stp	x20, x19, [sp, #128]            ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #144]            ; 16-byte Folded Spill
-	add	x29, sp, #144
+	stp	x24, x23, [sp, #80]             ; 16-byte Folded Spill
+	stp	x22, x21, [sp, #96]             ; 16-byte Folded Spill
+	stp	x20, x19, [sp, #112]            ; 16-byte Folded Spill
+	stp	x29, x30, [sp, #128]            ; 16-byte Folded Spill
+	add	x29, sp, #128
 	.cfi_def_cfa w29, 16
 	.cfi_offset w30, -8
 	.cfi_offset w29, -16
@@ -25,12 +24,10 @@
 	.cfi_offset w22, -48
 	.cfi_offset w23, -56
 	.cfi_offset w24, -64
-	.cfi_offset w25, -72
-	.cfi_offset w26, -80
-	.cfi_offset b8, -88
-	.cfi_offset b9, -96
-	.cfi_offset b10, -104
-	.cfi_offset b11, -112
+	.cfi_offset b8, -72
+	.cfi_offset b9, -80
+	.cfi_offset b10, -88
+	.cfi_offset b11, -96
 	mov.16b	v8, v3
 	mov.16b	v9, v2
 	mov.16b	v10, v1
@@ -75,59 +72,53 @@ Lloh10:
 	mov.16b	v2, v9
 	mov.16b	v3, v8
 	bl	_objc_msgSend
-	adrp	x25, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
-	ldr	x0, [x25, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
+	adrp	x23, _OBJC_CLASSLIST_REFERENCES_$_@PAGE
+	ldr	x0, [x23, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
 Lloh11:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.8@PAGE
 Lloh12:
-	ldr	x23, [x8, _OBJC_SELECTOR_REFERENCES_.8@PAGEOFF]
-	mov	x1, x23
-	bl	_objc_msgSend
-	mov	x29, x29
-	bl	_objc_retainAutoreleasedReturnValue
-	mov	x20, x0
-	bl	_objc_retainAutorelease
-Lloh13:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.10@PAGE
-Lloh14:
-	ldr	x24, [x8, _OBJC_SELECTOR_REFERENCES_.10@PAGEOFF]
-	mov	x1, x24
-	bl	_objc_msgSend
-	str	x0, [sp, #8]
-	ldr	x0, [x25, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
-Lloh15:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.12@PAGE
-Lloh16:
-	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.12@PAGEOFF]
-	mov	x1, x22
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.8@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x21, x0
 	bl	_objc_retainAutorelease
-	mov	x1, x24
-	bl	_objc_msgSend
-	str	x0, [sp, #16]
-	ldr	x0, [x25, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
+Lloh13:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.10@PAGE
+Lloh14:
+	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.10@PAGEOFF]
 	mov	x1, x22
 	bl	_objc_msgSend
+	bl	_rl_object_for_pointer
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x22, x0
-	bl	_objc_retainAutorelease
-	mov	x1, x24
-	bl	_objc_msgSend
-	str	x0, [sp, #24]
-	ldr	x0, [x25, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
-	mov	x1, x23
+	mov	x20, x0
+	mov	x0, x21
+	bl	_objc_release
+	ldr	x0, [x23, _OBJC_CLASSLIST_REFERENCES_$_@PAGEOFF]
+Lloh15:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.12@PAGE
+Lloh16:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.12@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x23, x0
 	bl	_objc_retainAutorelease
-	mov	x1, x24
+	mov	x1, x22
 	bl	_objc_msgSend
-	str	x0, [sp, #32]
+	bl	_rl_object_for_pointer
+	mov	x29, x29
+	bl	_objc_retainAutoreleasedReturnValue
+	mov	x21, x0
+	mov	x0, x23
+	bl	_objc_release
+	cbz	x20, LBB0_3
+; %bb.1:
+	cbz	x21, LBB0_3
+; %bb.2:
+	stp	x20, x21, [sp, #8]
+	stp	x21, x20, [sp, #24]
 Lloh17:
 	adrp	x8, _OBJC_CLASSLIST_REFERENCES_$_.13@PAGE
 Lloh18:
@@ -141,24 +132,17 @@ Lloh20:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x24, x0
+	mov	x22, x0
 Lloh21:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.17@PAGE
 Lloh22:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.17@PAGEOFF]
 	mov	x0, x19
-	mov	x2, x24
+	mov	x2, x22
 	bl	_objc_msgSend
-	mov	x0, x24
-	bl	_objc_release
-	mov	x0, x23
-	bl	_objc_release
 	mov	x0, x22
 	bl	_objc_release
-	mov	x0, x21
-	bl	_objc_release
-	mov	x0, x20
-	bl	_objc_release
+LBB0_3:
 Lloh23:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.25@PAGE
 Lloh24:
@@ -169,6 +153,10 @@ Lloh26:
 	add	x2, x2, l__unnamed_nsarray_@PAGEOFF
 	mov	x0, x19
 	bl	_objc_msgSend
+	mov	x0, x21
+	bl	_objc_release
+	mov	x0, x20
+	bl	_objc_release
 	mov	x0, x19
 	bl	_objc_release
 	ldr	x8, [sp, #40]
@@ -179,26 +167,18 @@ Lloh28:
 Lloh29:
 	ldr	x9, [x9]
 	cmp	x9, x8
-	b.ne	LBB0_2
-; %bb.1:
-	ldp	x29, x30, [sp, #144]            ; 16-byte Folded Reload
-	ldp	x20, x19, [sp, #128]            ; 16-byte Folded Reload
-	ldp	x22, x21, [sp, #112]            ; 16-byte Folded Reload
-	ldp	x24, x23, [sp, #96]             ; 16-byte Folded Reload
-	ldp	x26, x25, [sp, #80]             ; 16-byte Folded Reload
+	b.ne	LBB0_5
+; %bb.4:
+	ldp	x29, x30, [sp, #128]            ; 16-byte Folded Reload
+	ldp	x20, x19, [sp, #112]            ; 16-byte Folded Reload
+	ldp	x22, x21, [sp, #96]             ; 16-byte Folded Reload
+	ldp	x24, x23, [sp, #80]             ; 16-byte Folded Reload
 	ldp	d9, d8, [sp, #64]               ; 16-byte Folded Reload
 	ldp	d11, d10, [sp, #48]             ; 16-byte Folded Reload
-	add	sp, sp, #160
+	add	sp, sp, #144
 	retab
-LBB0_2:
+LBB0_5:
 	bl	___stack_chk_fail
-	.loh AdrpLdrGotLdr	Lloh27, Lloh28, Lloh29
-	.loh AdrpAdd	Lloh25, Lloh26
-	.loh AdrpLdr	Lloh23, Lloh24
-	.loh AdrpLdr	Lloh21, Lloh22
-	.loh AdrpLdr	Lloh19, Lloh20
-	.loh AdrpAdrp	Lloh17, Lloh19
-	.loh AdrpLdr	Lloh17, Lloh18
 	.loh AdrpLdr	Lloh15, Lloh16
 	.loh AdrpLdr	Lloh13, Lloh14
 	.loh AdrpLdr	Lloh11, Lloh12
@@ -207,6 +187,13 @@ LBB0_2:
 	.loh AdrpLdr	Lloh5, Lloh6
 	.loh AdrpLdr	Lloh3, Lloh4
 	.loh AdrpLdrGotLdr	Lloh0, Lloh1, Lloh2
+	.loh AdrpLdr	Lloh21, Lloh22
+	.loh AdrpLdr	Lloh19, Lloh20
+	.loh AdrpAdrp	Lloh17, Lloh19
+	.loh AdrpLdr	Lloh17, Lloh18
+	.loh AdrpLdrGotLdr	Lloh27, Lloh28, Lloh29
+	.loh AdrpAdd	Lloh25, Lloh26
+	.loh AdrpLdr	Lloh23, Lloh24
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function +[ARIFadeEffectView layerClass]
@@ -465,6 +452,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"

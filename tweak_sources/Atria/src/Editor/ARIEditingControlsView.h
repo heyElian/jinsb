@@ -13,6 +13,7 @@
 @property (nonatomic, strong) UILabel *upperLabel;
 @property (nonatomic, assign) float lowerLimit;
 @property (nonatomic, assign) float upperLimit;
+@property (nonatomic, assign) BOOL updatePending;
 - (instancetype)initWithTargetSetting:(NSString *)setting;
 - (void)setupForSettingKey:(NSString *)key;
 - (void)updateSliderValue;

@@ -31,6 +31,7 @@ dispatch_queue_t rl_tweak_queue(void) {
     dispatch_once(&once, ^{ q = dispatch_queue_create("rl.tweak", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, 0)); dispatch_queue_set_specific(q, &g_tweak_key, &g_tweak_key, NULL); });
     return q;
 }
+id rl_object_for_pointer(const void *remote) { return remote ? rl_import((uint64_t)remote, 1, 0) : nil; }
 int rl_on_tweak_thread(void) { return dispatch_get_specific(&g_tweak_key) != NULL; }
 void rl_when_app_gone(id target, SEL sel, NSUInteger arg) {
     RLProxy *p = rl_as_proxy(target); uint64_t r = p ? p.remote : 0; if (!r || !sel) return;

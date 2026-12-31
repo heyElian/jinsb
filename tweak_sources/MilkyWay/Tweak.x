@@ -532,10 +532,6 @@ static void mw_createWindowForApp(NSString *bundleID, NSString *sceneID) {
         if (!identifier && [self respondsToSelector:@selector(identifier)])
             identifier = [(id)self identifier];
 
-        MW_LOG(@"setDeactivationReasons:%llu on %@ | identifier: %@ | managed BIDs: %@ | managed SIDs: %@",
-               reasons, NSStringFromClass(object_getClass(self)),
-               identifier ?: @"(nil)",
-               mgr.foregroundBundleIDs, mgr.foregroundSceneIDs);
 
         if (identifier) {
             for (NSString *bid in mgr.foregroundBundleIDs) {
@@ -553,7 +549,6 @@ static void mw_createWindowForApp(NSString *bundleID, NSString *sceneID) {
                 }
             }
         } else if ([mgr.foregroundBundleIDs count] > 0) {
-            MW_LOG(@"  BLOCKED deactivation (no identifier, but managed apps exist)");
             %orig(0);
             return;
         }
@@ -653,36 +648,11 @@ static void mw_createWindowForApp(NSString *bundleID, NSString *sceneID) {
 #pragma mark - SBIconView: Context Menu shortcut
 // ============================================================
 
-%hook SBIconView
-- (NSArray *)applicationShortcutItems {
-    NSArray *orig = %orig;
+static NSString *const kMWOpenWindowType = @"com.milkyway.reborn.openwindow";
 
-    NSString *appID = nil;
-    if ([self respondsToSelector:@selector(applicationBundleIdentifier)])
-        appID = [self applicationBundleIdentifier];
-    else if ([self respondsToSelector:@selector(applicationBundleIdentifierForShortcuts)])
-        appID = [self applicationBundleIdentifierForShortcuts];
-
-    if (!appID) return orig;
-
-    Class shortcutClass = NSClassFromString(@"SBSApplicationShortcutItem");
-    if (!shortcutClass) return orig;
-
-    SBSApplicationShortcutItem *item = [[shortcutClass alloc] init];
-    item.localizedTitle = @"Open in Window";
-    item.bundleIdentifierToLaunch = appID;
-    item.type = @"com.milkyway.reborn.openwindow";
-
-    if (!orig) return @[item];
-    return [orig arrayByAddingObject:item];
-}
-
-+ (void)activateShortcut:(SBSApplicationShortcutItem *)item withBundleIdentifier:(NSString *)bundleID forIconView:(id)iconView {
-    if (![[item type] isEqualToString:@"com.milkyway.reborn.openwindow"]) {
-        %orig;
-        return;
-    }
-
+// starts the app in the background and puts its scene into a window as soon as there is one
+static void mw_openInWindow(NSString *bundleID) {
+    if (!bundleID.length) return;
     MW_LOG(@"Open in Window shortcut for %@", bundleID);
 
     [(SpringBoard *)[UIApplication sharedApplication] launchApplicationWithIdentifier:bundleID suspended:YES];
@@ -714,6 +684,58 @@ static void mw_createWindowForApp(NSString *bundleID, NSString *sceneID) {
         mw_createWindowForApp(bundleID, sceneID);
     });
     dispatch_resume(timer);
+}
+
+%hook SBIconView
+- (NSArray *)applicationShortcutItems {
+    NSArray *orig = %orig;
+
+    NSString *appID = nil;
+    if ([self respondsToSelector:@selector(applicationBundleIdentifier)])
+        appID = [self applicationBundleIdentifier];
+    else if ([self respondsToSelector:@selector(applicationBundleIdentifierForShortcuts)])
+        appID = [self applicationBundleIdentifierForShortcuts];
+
+    if (!appID) return orig;
+
+    Class shortcutClass = NSClassFromString(@"SBSApplicationShortcutItem");
+    if (!shortcutClass) return orig;
+
+    SBSApplicationShortcutItem *item = [[shortcutClass alloc] init];
+    item.localizedTitle = @"Open in Window";
+    item.bundleIdentifierToLaunch = appID;
+    item.type = kMWOpenWindowType;
+
+    if (!orig) return @[item];
+    return [orig arrayByAddingObject:item];
+}
+
++ (void)activateShortcut:(SBSApplicationShortcutItem *)item withBundleIdentifier:(NSString *)bundleID forIconView:(id)iconView {
+    if (![[item type] isEqualToString:kMWOpenWindowType]) {
+        %orig;
+        return;
+    }
+    mw_openInWindow(bundleID);
+}
+%end
+
+// iOS 17 and later (seen on 27): the icon's menu is dispatched by this class, +[SBIconView activateShortcut:...] is
+// gone. Not handled here, the item launches the app the normal way.
+static BOOL mw_handleShortcut(SBSApplicationShortcutItem *item, NSString *bundleID) {
+    if (![item respondsToSelector:@selector(type)] || ![[item type] isEqualToString:kMWOpenWindowType]) return NO;
+    NSString *app = bundleID ?: item.bundleIdentifierToLaunch;
+    dispatch_async(dispatch_get_main_queue(), ^{ mw_openInWindow(app); });        // the menu closes first
+    return YES;
+}
+
+%hook SBHIconViewApplicationShortcutsContextMenuProvider
+- (BOOL)shouldActivateApplicationShortcutItem:(SBSApplicationShortcutItem *)item atIndex:(NSUInteger)index forIconView:(id)iconView {
+    if (mw_handleShortcut(item, nil)) return NO;          // handled: SpringBoard must not launch anything
+    return %orig;
+}
++ (void)activateShortcut:(SBSApplicationShortcutItem *)item withBundleIdentifier:(NSString *)bundleID forIconView:(id)iconView {
+    if (mw_handleShortcut(item, bundleID)) return;
+    %orig;
 }
 %end
 

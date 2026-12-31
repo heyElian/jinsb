@@ -101,11 +101,11 @@ static void applyTimeString(STUIStatusBarStringView *view) {
 }
 
 // The short time as the status bar writes it: "17:48", "5:48 PM" and, by region, "17.48" (Italy, Finland,
-// Indonesia, ...). Nothing else may be in the text, so that a speed ("1.25 MB/s") is not taken for a clock.
+// Indonesia, ...), with seconds when another tool added them ("7.40.55 PM"). Nothing else may be in the text, so that a speed ("1.25 MB/s") is not taken for a clock.
 static BOOL isClock(NSString *text) {
-    if (text.length < 4 || text.length > 16) return NO;
+    if (text.length < 4 || text.length > 20) return NO;
     static NSRegularExpression *re; static dispatch_once_t once;
-    dispatch_once(&once, ^{ re = [NSRegularExpression regularExpressionWithPattern:@"^[\\p{L}.\\p{Z}]{0,8}\\d{1,2}[:.]\\d{2}[\\p{L}.\\p{Z}]{0,8}$" options:0 error:nil]; });
+    dispatch_once(&once, ^{ re = [NSRegularExpression regularExpressionWithPattern:@"^[\\p{L}.\\p{Z}]{0,8}\\d{1,2}[:.]\\d{2}([:.]\\d{2})?[\\p{L}.\\p{Z}]{0,8}$" options:0 error:nil]; });
     return [re numberOfMatchesInString:text options:0 range:NSMakeRange(0, text.length)] > 0;
 }
 

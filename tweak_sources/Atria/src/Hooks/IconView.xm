@@ -83,35 +83,10 @@ static BOOL ariScaleHooked = NO, ariShadowHooked = NO, ariBadgeHooked = NO, ariD
 	// also respect our scaling (since sublayerTransform is set for our icon layer)
 	if(old.m11 == customScale && old.m22 == customScale) return;
 
-	void (^resize)() = ^void() {
-		self.layer.sublayerTransform = CATransform3DMakeScale(
-			customScale,
-			customScale,
-			1);
-	};
-
-	// Animate if in edit mode
-	if([ARIEditManager sharedInstance].isEditing) {
-		// Stupid Core Animation
-		[CATransaction begin];
-		[CATransaction setAnimationDuration:0.2f];
-		// Setup animation to and from
-		CATransform3D from = self.layer.sublayerTransform;
-		CABasicAnimation *animation = [CABasicAnimation animationWithKeyPath:@"sublayerTransform"];
-		animation.fromValue = [NSValue value:&from withObjCType:@encode(CATransform3D)];
-		resize();
-		CATransform3D to = self.layer.sublayerTransform;
-		animation.toValue = [NSValue value:&to withObjCType:@encode(CATransform3D)];
-		// Add completion handler (must be done before adding animation to layer)
-		[CATransaction setCompletionBlock:^{ [self _atriaGenerateDropShadow:self.bounds]; }];
-		// Add animation to layer and commit
-		[self.layer addAnimation:animation forKey:animation.keyPath];
-		[CATransaction commit];
-	} else {
-		// Resize and update drop shadow immediately
-		resize();
-		[self _atriaGenerateDropShadow:self.bounds];
-	}
+	// jinsb: no animation per icon while editing. It took a dozen calls and a completion block for every icon at every
+	// step of the slider, more than SpringBoard could give back in time.
+	self.layer.sublayerTransform = CATransform3DMakeScale(customScale, customScale, 1);
+	[self _atriaGenerateDropShadow:self.bounds];
 }
 
 - (void)didMoveToSuperview {

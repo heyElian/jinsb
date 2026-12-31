@@ -1,4 +1,4 @@
-	.build_version ios, 15, 0	sdk_version 26, 5
+	.build_version ios, 15, 0	sdk_version 27, 3
 	.ptrauth_abi_version 0
 	.ptrauth_abi_version 0
 	.section	__TEXT,__literal8,8byte_literals
@@ -12,15 +12,12 @@ lCPI0_0:
 	.cfi_startproc
 ; %bb.0:
 	pacibsp
-	sub	sp, sp, #80
-	stp	x20, x19, [sp, #48]             ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #64]             ; 16-byte Folded Spill
-	add	x29, sp, #64
+	sub	sp, sp, #64
+	stp	x29, x30, [sp, #48]             ; 16-byte Folded Spill
+	add	x29, sp, #48
 	.cfi_def_cfa w29, 16
 	.cfi_offset w30, -8
 	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
 	add	x8, sp, #8
 	adrp	x16, __NSConcreteStackBlock@GOTPAGE
 	ldr	x16, [x16, __NSConcreteStackBlock@GOTPAGEOFF]
@@ -56,19 +53,15 @@ LBB0_2:
 Lloh6:
 	adrp	x8, _sharedInstance.instance@PAGE
 Lloh7:
-	ldr	x19, [x8, _sharedInstance.instance@PAGEOFF]
-	mov	x0, x19
-	bl	_objc_retain
-	mov	x0, x19
-	ldp	x29, x30, [sp, #64]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp, #48]             ; 16-byte Folded Reload
-	add	sp, sp, #80
+	ldr	x0, [x8, _sharedInstance.instance@PAGEOFF]
+	ldp	x29, x30, [sp, #48]             ; 16-byte Folded Reload
+	add	sp, sp, #64
 	autibsp
 	eor	x16, x30, x30, lsl #1
 	tbz	x16, #62, Ltmp0
 	brk	#0xc471
 Ltmp0:
-	b	_objc_autoreleaseReturnValue
+	b	_objc_retainAutoreleaseReturnValue
 LBB0_3:
 Lloh8:
 	adrp	x0, _sharedInstance.onceToken@PAGE
@@ -192,11 +185,11 @@ LBB2_2:
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
 	mov	x20, x3
-	mov	x19, x2
 	mov	x21, x0
 	mov	x0, x2
 	bl	_objc_retain
-	cbz	x19, LBB3_2
+	mov	x19, x0
+	cbz	x0, LBB3_2
 ; %bb.1:
 Lloh16:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.4@PAGE
@@ -256,32 +249,32 @@ Ltmp2:
 	.cfi_offset w20, -32
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
-	mov	x19, x2
-	mov	x20, x0
+	mov	x19, x0
 Lloh22:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.4@PAGE
 Lloh23:
-	ldr	x21, [x8, _OBJC_SELECTOR_REFERENCES_.4@PAGEOFF]
+	ldr	x20, [x8, _OBJC_SELECTOR_REFERENCES_.4@PAGEOFF]
 	mov	x0, x2
 	bl	_objc_retain
-	mov	x0, x20
-	mov	x1, x21
+	mov	x21, x0
+	mov	x0, x19
+	mov	x1, x20
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x20, x0
+	mov	x19, x0
 Lloh24:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.10@PAGE
 Lloh25:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.10@PAGEOFF]
-	mov	x2, x19
+	mov	x2, x21
 	bl	_objc_msgSend
-	mov	x21, x0
+	mov	x20, x0
+	mov	x0, x21
+	bl	_objc_release
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x20
-	bl	_objc_release
-	mov	x0, x21
 	ldp	x29, x30, [sp, #32]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
@@ -310,11 +303,11 @@ LBB4_2:
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
 	mov	x20, x3
-	mov	x19, x2
 	mov	x21, x0
 	mov	x0, x2
 	bl	_objc_retain
-	cbz	x19, LBB5_2
+	mov	x19, x0
+	cbz	x0, LBB5_2
 ; %bb.1:
 Lloh26:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.12@PAGE
@@ -374,32 +367,32 @@ Ltmp3:
 	.cfi_offset w20, -32
 	.cfi_offset w21, -40
 	.cfi_offset w22, -48
-	mov	x19, x2
-	mov	x20, x0
+	mov	x19, x0
 Lloh32:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.12@PAGE
 Lloh33:
-	ldr	x21, [x8, _OBJC_SELECTOR_REFERENCES_.12@PAGEOFF]
+	ldr	x20, [x8, _OBJC_SELECTOR_REFERENCES_.12@PAGEOFF]
 	mov	x0, x2
 	bl	_objc_retain
-	mov	x0, x20
-	mov	x1, x21
+	mov	x21, x0
+	mov	x0, x19
+	mov	x1, x20
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x20, x0
+	mov	x19, x0
 Lloh34:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.10@PAGE
 Lloh35:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.10@PAGEOFF]
-	mov	x2, x19
+	mov	x2, x21
 	bl	_objc_msgSend
-	mov	x21, x0
+	mov	x20, x0
+	mov	x0, x21
+	bl	_objc_release
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x20
-	bl	_objc_release
-	mov	x0, x21
 	ldp	x29, x30, [sp, #32]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x22, x21, [sp], #48             ; 16-byte Folded Reload
@@ -437,7 +430,6 @@ LBB6_2:
 	.cfi_offset w26, -80
 	.cfi_offset w27, -88
 	.cfi_offset w28, -96
-	mov	x19, x2
 	mov	x23, x0
 Lloh36:
 	adrp	x8, ___stack_chk_guard@GOTPAGE
@@ -448,7 +440,7 @@ Lloh38:
 	stur	x8, [x29, #-96]
 	mov	x0, x2
 	bl	_objc_retain
-	mov	x0, x19
+	mov	x19, x0
 	bl	_rl_object_getClass
 Lloh39:
 	adrp	x1, l_.str.13@PAGE
@@ -458,10 +450,9 @@ Lloh40:
 	cbz	x0, LBB7_2
 ; %bb.1:
 	bl	_rl_ivar_getOffset
-	ldr	x20, [x19, x0]
-	mov	x0, x20
+	ldr	x0, [x19, x0]
 	bl	_objc_retain
-	cbnz	x20, LBB7_4
+	cbnz	x0, LBB7_4
 LBB7_2:
 Lloh41:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.15@PAGE
@@ -477,9 +468,9 @@ Lloh42:
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
-	mov	x20, x0
 	cbz	x0, LBB7_23
 LBB7_4:
+	mov	x20, x0
 	movi.2d	v0, #0000000000000000
 	stp	q0, q0, [sp, #96]
 	stp	q0, q0, [sp, #64]
@@ -522,15 +513,14 @@ LBB7_7:                                 ;   Parent Loop BB7_6 Depth=1
 	bl	_objc_enumerationMutation
 LBB7_9:                                 ;   in Loop: Header=BB7_7 Depth=2
 	ldr	x8, [sp, #72]
-	add	x8, x8, x28, lsl #3
-	ldr	x2, [x8]
+	ldr	x2, [x8, x28, lsl #3]
 	mov	x0, x20
 	mov	x1, x25
 	bl	_objc_msgSend
 	tbnz	w0, #0, LBB7_21
 ; %bb.10:                               ;   in Loop: Header=BB7_7 Depth=2
 	add	x28, x28, #1
-	cmp	x24, x28
+	subs	x24, x24, #1
 	b.ne	LBB7_7
 ; %bb.11:                               ;   in Loop: Header=BB7_6 Depth=1
 	add	x2, sp, #64
@@ -582,15 +572,14 @@ LBB7_15:                                ;   Parent Loop BB7_14 Depth=1
 	bl	_objc_enumerationMutation
 LBB7_17:                                ;   in Loop: Header=BB7_15 Depth=2
 	ldr	x8, [sp, #8]
-	add	x8, x8, x27, lsl #3
-	ldr	x0, [x8]
+	ldr	x0, [x8, x27, lsl #3]
 	mov	x1, x24
 	mov	x2, x20
 	bl	_objc_msgSend
 	tbnz	w0, #0, LBB7_21
 ; %bb.18:                               ;   in Loop: Header=BB7_15 Depth=2
 	add	x27, x27, #1
-	cmp	x23, x27
+	subs	x23, x23, #1
 	b.ne	LBB7_15
 ; %bb.19:                               ;   in Loop: Header=BB7_14 Depth=1
 	mov	x2, sp
@@ -659,29 +648,9 @@ LBB7_26:
 "-[MWBackgrounderManager setForegroundBundleIDs:]": ; @"\01-[MWBackgrounderManager setForegroundBundleIDs:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
-	mov	x20, x0
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20, #8]
-	str	x19, [x20, #8]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp4
-	brk	#0xc471
-Ltmp4:
-	b	_objc_release
+	mov	x1, x2
+	add	x0, x0, #8
+	b	_objc_storeStrong
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[MWBackgrounderManager foregroundSceneIDs]
@@ -696,29 +665,9 @@ Ltmp4:
 "-[MWBackgrounderManager setForegroundSceneIDs:]": ; @"\01-[MWBackgrounderManager setForegroundSceneIDs:]"
 	.cfi_startproc
 ; %bb.0:
-	pacibsp
-	stp	x20, x19, [sp, #-32]!           ; 16-byte Folded Spill
-	stp	x29, x30, [sp, #16]             ; 16-byte Folded Spill
-	add	x29, sp, #16
-	.cfi_def_cfa w29, 16
-	.cfi_offset w30, -8
-	.cfi_offset w29, -16
-	.cfi_offset w19, -24
-	.cfi_offset w20, -32
-	mov	x19, x2
-	mov	x20, x0
-	mov	x0, x2
-	bl	_objc_retain
-	ldr	x0, [x20, #16]
-	str	x19, [x20, #16]
-	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
-	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
-	autibsp
-	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp5
-	brk	#0xc471
-Ltmp5:
-	b	_objc_release
+	mov	x1, x2
+	add	x0, x0, #16
+	b	_objc_storeStrong
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[MWBackgrounderManager .cxx_destruct]
@@ -744,9 +693,9 @@ Ltmp5:
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
-	tbz	x16, #62, Ltmp6
+	tbz	x16, #62, Ltmp4
 	brk	#0xc471
-Ltmp6:
+Ltmp4:
 	b	_objc_storeStrong
 	.cfi_endproc
                                         ; -- End function
@@ -756,8 +705,7 @@ Ltmp6:
 l_.str:                                 ; @.str
 	.asciz	"v8@?0"
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_:                     ; @OBJC_CLASS_NAME_
+l_OBJC_LAYOUT_BITMAP_:                  ; @OBJC_LAYOUT_BITMAP_
 	.space	1
 
 	.private_extern	"___block_descriptor_40_e5_v8?0l" ; @"__block_descriptor_40_e5_v8\01?0l"
@@ -769,7 +717,7 @@ l_OBJC_CLASS_NAME_:                     ; @OBJC_CLASS_NAME_
 	.quad	0                               ; 0x0
 	.quad	40                              ; 0x28
 	.quad	l_.str
-	.quad	l_OBJC_CLASS_NAME_
+	.quad	l_OBJC_LAYOUT_BITMAP_
 
 	.section	__DATA,__objc_data
 	.globl	_OBJC_CLASS_$_MWBackgrounderManager ; @"OBJC_CLASS_$_MWBackgrounderManager"
@@ -895,11 +843,11 @@ _OBJC_SELECTOR_REFERENCES_.21:
 	.quad	l_OBJC_METH_VAR_NAME_.20
 
 	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.22:                  ; @OBJC_CLASS_NAME_.22
+l_OBJC_CLASS_NAME_:                     ; @OBJC_CLASS_NAME_
 	.asciz	"MWBackgrounderManager"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.23:               ; @OBJC_METH_VAR_NAME_.23
+l_OBJC_METH_VAR_NAME_.22:               ; @OBJC_METH_VAR_NAME_.22
 	.asciz	"sharedInstance"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
@@ -911,7 +859,7 @@ l_OBJC_METH_VAR_TYPE_:                  ; @OBJC_METH_VAR_TYPE_
 __OBJC_$_CLASS_METHODS_MWBackgrounderManager:
 	.long	24                              ; 0x18
 	.long	1                               ; 0x1
-	.quad	l_OBJC_METH_VAR_NAME_.23
+	.quad	l_OBJC_METH_VAR_NAME_.22
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"+[MWBackgrounderManager sharedInstance]"@AUTH(ia,0,addr)
 
@@ -922,7 +870,7 @@ __OBJC_METACLASS_RO_$_MWBackgrounderManager:
 	.long	40                              ; 0x28
 	.space	4
 	.quad	0
-	.quad	l_OBJC_CLASS_NAME_.22
+	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_CLASS_METHODS_MWBackgrounderManager@AUTH(da,49936,addr)
 	.quad	0
 	.quad	0
@@ -939,52 +887,52 @@ _OBJC_METACLASS_$_MWBackgrounderManager:
 	.quad	0
 	.quad	__OBJC_METACLASS_RO_$_MWBackgrounderManager@AUTH(da,25080,addr)
 
-	.section	__TEXT,__objc_classname,cstring_literals
-l_OBJC_CLASS_NAME_.25:                  ; @OBJC_CLASS_NAME_.25
+	.section	__TEXT,__cstring,cstring_literals
+l_OBJC_LAYOUT_BITMAP_.24:               ; @OBJC_LAYOUT_BITMAP_.24
 	.asciz	"\002"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.26:               ; @OBJC_METH_VAR_NAME_.26
+l_OBJC_METH_VAR_NAME_.25:               ; @OBJC_METH_VAR_NAME_.25
 	.asciz	"setForeground:enabled:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.27:               ; @OBJC_METH_VAR_TYPE_.27
+l_OBJC_METH_VAR_TYPE_.26:               ; @OBJC_METH_VAR_TYPE_.26
 	.asciz	"v28@0:8@16B24"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.28:               ; @OBJC_METH_VAR_NAME_.28
+l_OBJC_METH_VAR_NAME_.27:               ; @OBJC_METH_VAR_NAME_.27
 	.asciz	"isForeground:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.29:               ; @OBJC_METH_VAR_TYPE_.29
+l_OBJC_METH_VAR_TYPE_.28:               ; @OBJC_METH_VAR_TYPE_.28
 	.asciz	"B24@0:8@16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.30:               ; @OBJC_METH_VAR_NAME_.30
+l_OBJC_METH_VAR_NAME_.29:               ; @OBJC_METH_VAR_NAME_.29
 	.asciz	"setForegroundSceneID:enabled:"
 
-l_OBJC_METH_VAR_NAME_.31:               ; @OBJC_METH_VAR_NAME_.31
+l_OBJC_METH_VAR_NAME_.30:               ; @OBJC_METH_VAR_NAME_.30
 	.asciz	"isForegroundScene:"
 
-l_OBJC_METH_VAR_NAME_.32:               ; @OBJC_METH_VAR_NAME_.32
+l_OBJC_METH_VAR_NAME_.31:               ; @OBJC_METH_VAR_NAME_.31
 	.asciz	"shouldKeepForeground:"
 
-l_OBJC_METH_VAR_NAME_.33:               ; @OBJC_METH_VAR_NAME_.33
+l_OBJC_METH_VAR_NAME_.32:               ; @OBJC_METH_VAR_NAME_.32
 	.asciz	"setForegroundBundleIDs:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.34:               ; @OBJC_METH_VAR_TYPE_.34
+l_OBJC_METH_VAR_TYPE_.33:               ; @OBJC_METH_VAR_TYPE_.33
 	.asciz	"v24@0:8@16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.35:               ; @OBJC_METH_VAR_NAME_.35
+l_OBJC_METH_VAR_NAME_.34:               ; @OBJC_METH_VAR_NAME_.34
 	.asciz	"setForegroundSceneIDs:"
 
-l_OBJC_METH_VAR_NAME_.36:               ; @OBJC_METH_VAR_NAME_.36
+l_OBJC_METH_VAR_NAME_.35:               ; @OBJC_METH_VAR_NAME_.35
 	.asciz	".cxx_destruct"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.37:               ; @OBJC_METH_VAR_TYPE_.37
+l_OBJC_METH_VAR_TYPE_.36:               ; @OBJC_METH_VAR_TYPE_.36
 	.asciz	"v16@0:8"
 
 	.section	__DATA,__objc_const
@@ -995,35 +943,35 @@ __OBJC_$_INSTANCE_METHODS_MWBackgrounderManager:
 	.quad	l_OBJC_METH_VAR_NAME_
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWBackgrounderManager init]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.26
-	.quad	l_OBJC_METH_VAR_TYPE_.27
+	.quad	l_OBJC_METH_VAR_NAME_.25
+	.quad	l_OBJC_METH_VAR_TYPE_.26
 	.quad	"-[MWBackgrounderManager setForeground:enabled:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.28
-	.quad	l_OBJC_METH_VAR_TYPE_.29
+	.quad	l_OBJC_METH_VAR_NAME_.27
+	.quad	l_OBJC_METH_VAR_TYPE_.28
 	.quad	"-[MWBackgrounderManager isForeground:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.30
-	.quad	l_OBJC_METH_VAR_TYPE_.27
+	.quad	l_OBJC_METH_VAR_NAME_.29
+	.quad	l_OBJC_METH_VAR_TYPE_.26
 	.quad	"-[MWBackgrounderManager setForegroundSceneID:enabled:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.31
-	.quad	l_OBJC_METH_VAR_TYPE_.29
+	.quad	l_OBJC_METH_VAR_NAME_.30
+	.quad	l_OBJC_METH_VAR_TYPE_.28
 	.quad	"-[MWBackgrounderManager isForegroundScene:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.32
-	.quad	l_OBJC_METH_VAR_TYPE_.29
+	.quad	l_OBJC_METH_VAR_NAME_.31
+	.quad	l_OBJC_METH_VAR_TYPE_.28
 	.quad	"-[MWBackgrounderManager shouldKeepForeground:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.3
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWBackgrounderManager foregroundBundleIDs]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.33
-	.quad	l_OBJC_METH_VAR_TYPE_.34
+	.quad	l_OBJC_METH_VAR_NAME_.32
+	.quad	l_OBJC_METH_VAR_TYPE_.33
 	.quad	"-[MWBackgrounderManager setForegroundBundleIDs:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.11
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[MWBackgrounderManager foregroundSceneIDs]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.35
-	.quad	l_OBJC_METH_VAR_TYPE_.34
+	.quad	l_OBJC_METH_VAR_NAME_.34
+	.quad	l_OBJC_METH_VAR_TYPE_.33
 	.quad	"-[MWBackgrounderManager setForegroundSceneIDs:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.36
-	.quad	l_OBJC_METH_VAR_TYPE_.37
+	.quad	l_OBJC_METH_VAR_NAME_.35
+	.quad	l_OBJC_METH_VAR_TYPE_.36
 	.quad	"-[MWBackgrounderManager .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.private_extern	_OBJC_IVAR_$_MWBackgrounderManager._foregroundBundleIDs ; @"OBJC_IVAR_$_MWBackgrounderManager._foregroundBundleIDs"
@@ -1034,11 +982,11 @@ _OBJC_IVAR_$_MWBackgrounderManager._foregroundBundleIDs:
 	.long	8                               ; 0x8
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.38:               ; @OBJC_METH_VAR_NAME_.38
+l_OBJC_METH_VAR_NAME_.37:               ; @OBJC_METH_VAR_NAME_.37
 	.asciz	"_foregroundBundleIDs"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.39:               ; @OBJC_METH_VAR_TYPE_.39
+l_OBJC_METH_VAR_TYPE_.38:               ; @OBJC_METH_VAR_TYPE_.38
 	.asciz	"@\"NSMutableArray\""
 
 	.private_extern	_OBJC_IVAR_$_MWBackgrounderManager._foregroundSceneIDs ; @"OBJC_IVAR_$_MWBackgrounderManager._foregroundSceneIDs"
@@ -1049,7 +997,7 @@ _OBJC_IVAR_$_MWBackgrounderManager._foregroundSceneIDs:
 	.long	16                              ; 0x10
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.40:               ; @OBJC_METH_VAR_NAME_.40
+l_OBJC_METH_VAR_NAME_.39:               ; @OBJC_METH_VAR_NAME_.39
 	.asciz	"_foregroundSceneIDs"
 
 	.section	__DATA,__objc_const
@@ -1058,13 +1006,13 @@ __OBJC_$_INSTANCE_VARIABLES_MWBackgrounderManager:
 	.long	32                              ; 0x20
 	.long	2                               ; 0x2
 	.quad	_OBJC_IVAR_$_MWBackgrounderManager._foregroundBundleIDs
-	.quad	l_OBJC_METH_VAR_NAME_.38
-	.quad	l_OBJC_METH_VAR_TYPE_.39
+	.quad	l_OBJC_METH_VAR_NAME_.37
+	.quad	l_OBJC_METH_VAR_TYPE_.38
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_MWBackgrounderManager._foregroundSceneIDs
-	.quad	l_OBJC_METH_VAR_NAME_.40
-	.quad	l_OBJC_METH_VAR_TYPE_.39
+	.quad	l_OBJC_METH_VAR_NAME_.39
+	.quad	l_OBJC_METH_VAR_TYPE_.38
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 
@@ -1072,13 +1020,13 @@ __OBJC_$_INSTANCE_VARIABLES_MWBackgrounderManager:
 l_OBJC_PROP_NAME_ATTR_:                 ; @OBJC_PROP_NAME_ATTR_
 	.asciz	"foregroundBundleIDs"
 
-l_OBJC_PROP_NAME_ATTR_.41:              ; @OBJC_PROP_NAME_ATTR_.41
+l_OBJC_PROP_NAME_ATTR_.40:              ; @OBJC_PROP_NAME_ATTR_.40
 	.asciz	"T@\"NSMutableArray\",&,N,V_foregroundBundleIDs"
 
-l_OBJC_PROP_NAME_ATTR_.42:              ; @OBJC_PROP_NAME_ATTR_.42
+l_OBJC_PROP_NAME_ATTR_.41:              ; @OBJC_PROP_NAME_ATTR_.41
 	.asciz	"foregroundSceneIDs"
 
-l_OBJC_PROP_NAME_ATTR_.43:              ; @OBJC_PROP_NAME_ATTR_.43
+l_OBJC_PROP_NAME_ATTR_.42:              ; @OBJC_PROP_NAME_ATTR_.42
 	.asciz	"T@\"NSMutableArray\",&,N,V_foregroundSceneIDs"
 
 	.section	__DATA,__objc_const
@@ -1087,9 +1035,9 @@ __OBJC_$_PROP_LIST_MWBackgrounderManager:
 	.long	16                              ; 0x10
 	.long	2                               ; 0x2
 	.quad	l_OBJC_PROP_NAME_ATTR_
+	.quad	l_OBJC_PROP_NAME_ATTR_.40
 	.quad	l_OBJC_PROP_NAME_ATTR_.41
 	.quad	l_OBJC_PROP_NAME_ATTR_.42
-	.quad	l_OBJC_PROP_NAME_ATTR_.43
 
 	.p2align	3, 0x0                          ; @"_OBJC_CLASS_RO_$_MWBackgrounderManager"
 __OBJC_CLASS_RO_$_MWBackgrounderManager:
@@ -1097,8 +1045,8 @@ __OBJC_CLASS_RO_$_MWBackgrounderManager:
 	.long	8                               ; 0x8
 	.long	24                              ; 0x18
 	.space	4
-	.quad	l_OBJC_CLASS_NAME_.25
-	.quad	l_OBJC_CLASS_NAME_.22
+	.quad	l_OBJC_LAYOUT_BITMAP_.24
+	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_MWBackgrounderManager@AUTH(da,49936,addr)
 	.quad	0
 	.quad	__OBJC_$_INSTANCE_VARIABLES_MWBackgrounderManager
@@ -1122,6 +1070,9 @@ l_OBJC_LABEL_CLASS_$:
 	.linker_option "-framework", "OpenGLES"
 	.linker_option "-framework", "Metal"
 	.linker_option "-framework", "IOSurface"
+	.linker_option "-framework", "CoreMotion"
+	.linker_option "-framework", "CoreLocation"
+	.linker_option "-framework", "_LocationEssentials"
 	.linker_option "-framework", "Foundation"
 	.linker_option "-framework", "CFNetwork"
 	.linker_option "-framework", "Security"
