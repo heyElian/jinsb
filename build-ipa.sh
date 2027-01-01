@@ -5,6 +5,7 @@ set -e
 cd "$(dirname "$0")"
 
 python3 tools/make_source.py source --inline jinsb/default_source.json
+python3 tools/make_stay.py
 
 xcodebuild -project jinsb.xcodeproj -target jinsb -configuration Debug \
     -sdk iphoneos -derivedDataPath build \

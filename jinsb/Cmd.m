@@ -10,12 +10,32 @@
 //   pref <tweak> <key> <value>   a tweak's setting (YES / NO / number / "text" / default)
 //   x <receiver> <sel> [args]..  messages, left to right: receiver = a class name or $n (an earlier result);
 //                                arguments: 12  1.5  "text"  nil  $n  @sel:name:  {x,y,w,h}   Result -> $n
+#import <objc/message.h>
 #import "AppInject.h"
 #import "Sources.h"
 #import <UIKit/UIKit.h>
 #import "Bridge.h"
 #include <objc/runtime.h>
 extern void app_log(const char *line);
+// A finger drawn over the glass, for tests: the events are made here and sent by SpringBoard. Points are 0...1 of the display.
+#include <dlfcn.h>
+#include <mach/mach_time.h>
+static uint64_t g_panel = 0x8000000817319372ull;        // which touch panel the events claim to come from ("panel <registry number>")
+static void finger(double x, double y, int phase) {        // 0 down, 1 move, 2 up
+    static CFTypeRef (*mk)(CFAllocatorRef, uint64_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, double, double, double, double, double, Boolean, Boolean, uint32_t);
+    static CFTypeRef (*mf)(CFAllocatorRef, uint64_t, uint32_t, uint32_t, uint32_t, double, double, double, double, double, Boolean, Boolean, uint32_t);
+    static void (*setI)(CFTypeRef, uint32_t, int); static void (*setF)(CFTypeRef, uint32_t, double); static void (*add)(CFTypeRef, CFTypeRef, uint32_t); static CFDataRef (*data)(CFAllocatorRef, CFTypeRef);
+    if (!mk) { void *h = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW); mk = dlsym(h, "IOHIDEventCreateDigitizerEvent"); mf = dlsym(h, "IOHIDEventCreateDigitizerFingerEvent"); setI = dlsym(h, "IOHIDEventSetIntegerValue");
+        setF = dlsym(h, "IOHIDEventSetFloatValue"); add = dlsym(h, "IOHIDEventAppendEvent"); data = dlsym(h, "IOHIDEventCreateData"); }
+    if (!mk || !mf || !setI || !setF || !add || !data) { rl_log(@"[CMD]   no HID functions"); return; }
+    uint64_t t = mach_absolute_time(); BOOL on = phase != 2; uint32_t mask = phase == 1 ? 4 : 3;
+    CFTypeRef hand = mk(NULL, t, 3, 0, 1, phase == 1 ? 4 : 2, 0, x, y, 0, 0, 0, false, on, 0), f = mf(NULL, t, 1, 3, mask, x, y, 0, 0, 0, on, on, 0);
+    setI(hand, 0xB0019, 1); setI(hand, 4, 1); setI(f, 0xB0019, 1); setI(f, 4, 1); setF(f, 0xB0014, 0.04); setF(f, 0xB0015, 0.04); add(hand, f, 0);
+    CFDataRef d = data(NULL, hand); static uint64_t client; if (!client) client = rl_c("IOHIDEventSystemClientCreate", 1, 0ull);
+    uint64_t at; void *m = rl_scratch(CFDataGetLength(d), &at); memcpy(m, CFDataGetBytePtr(d), CFDataGetLength(d)); uint64_t e = rl_c("IOHIDEventCreateWithBytes", 3, 0ull, at, (uint64_t)CFDataGetLength(d));
+    if (!e) rl_log(@"[CMD]   no event in SpringBoard"); else { rl_c("IOHIDEventSetSenderID", 2, e, g_panel); rl_c("IOHIDEventSystemClientDispatchEvent", 2, client, e); rl_c("CFRelease", 1, e); }
+    CFRelease(d); CFRelease(hand); CFRelease(f);
+}
 static NSMutableArray *g_vals;
 static NSString *Docs(void) { return NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject; }
 static NSString *short_desc(id o) { NSString *d = o ? [o description] : @"nil"; d = [d stringByReplacingOccurrencesOfString:@"\n" withString:@" "]; return d.length > 300 ? [[d substringToIndex:300] stringByAppendingString:@"..."] : d; }
@@ -24,6 +44,7 @@ static id arg_obj(NSString *t) {
     if ([t isEqualToString:@"nil"]) return nil;
     if ([t hasPrefix:@"$"]) { NSInteger i = [[t substringFromIndex:1] integerValue]; return i < (NSInteger)g_vals.count ? g_vals[i] : nil; }
     if ([t hasPrefix:@"\""]) return [t substringWithRange:NSMakeRange(1, t.length - 2)];
+    if ([t rangeOfCharacterFromSet:[[NSCharacterSet characterSetWithCharactersInString:@"0123456789.-"] invertedSet]].location != NSNotFound && !rl_getClass(t.UTF8String)) return t;       // a word without quotes that is no class: a string, not a number (that ended SpringBoard on 31 Dec 2026)
     if ([t rangeOfString:@"."].location != NSNotFound) return @(t.doubleValue);
     if (t.length && (isdigit([t characterAtIndex:0]) || [t characterAtIndex:0] == '-')) return @(t.longLongValue);
     return (id)rl_getClass(t.UTF8String);
@@ -124,14 +145,42 @@ void rl_cmd_loop(void) {
                     else if ([t[0] isEqualToString:@"shotd"] && t.count > 4) rl_screenshot_display(t[1], t[2].intValue, t[3].intValue, [Docs() stringByAppendingPathComponent:[t[4] stringByAppendingString:@".png"]]);
                     else if ([t[0] isEqualToString:@"views"] && t.count > 1) cmd_views(t[1]);
                     else if ([t[0] isEqualToString:@"scenes"]) cmd_scenes();
+                    else if ([t[0] isEqualToString:@"clean"]) { extern NSString *clean_old_models(void); rl_log(@"[CMD]   %@", clean_old_models() ?: @"started"); }
+                    else if ([t[0] isEqualToString:@"swipe"] && t.count > 4) {
+                        double x = t[1].doubleValue, y = t[2].doubleValue, u = t[3].doubleValue, v = t[4].doubleValue; int n = t.count > 5 ? t[5].intValue : 14; finger(x, y, 0);
+                        for (int i = 1; i <= n; i++) { usleep(16000); finger(x + (u - x) * i / n, y + (v - y) * i / n, 1); } finger(u, v, 2); }
+                    else if ([t[0] isEqualToString:@"tap"] && t.count > 2) { finger(t[1].doubleValue, t[2].doubleValue, 0); usleep(70000); finger(t[1].doubleValue, t[2].doubleValue, 2); }
+                    else if ([t[0] isEqualToString:@"panels"]) {        // registry numbers of the touch panels
+                        uint64_t c = rl_c("IOHIDEventSystemClientCreate", 1, 0ull), l = c ? rl_c("IOHIDEventSystemClientCopyServices", 1, c) : 0, n = l ? rl_c("CFArrayGetCount", 1, l) : 0; rl_log(@"[CMD]   %llu services", n);
+                        for (uint64_t i = 0; i < n && i < 200; i++) { uint64_t s = rl_c("CFArrayGetValueAtIndex", 2, l, i); if (!(rl_c("IOHIDServiceClientConformsTo", 3, s, 13ull, 4ull) & 1)) continue;
+                            NSMutableArray *owned = [NSMutableArray array]; uint64_t id_ = rl_c("IOHIDServiceClientGetRegistryID", 1, s), pr = rl_c("IOHIDServiceClientCopyProperty", 2, s, rl_export(@"Product", owned)), in = rl_c("IOHIDServiceClientCopyProperty", 2, s, rl_export(@"displayUUID", owned));
+                            rl_log(@"[CMD]   panel %@ %@ %@", id_ ? rl_import(id_, 0, 0) : nil, pr ? rl_import(pr, 0, 1) : nil, in ? rl_import(in, 0, 1) : nil); rl_release_owned(owned); } }
+                    else if ([t[0] isEqualToString:@"panel"] && t.count > 1) g_panel = strtoull(t[1].UTF8String, NULL, 0);
+                    else if ([t[0] isEqualToString:@"promise"] && t.count > 1) {       // copies an image that is only handed over after so many seconds
+                        double sec = t[1].doubleValue; dispatch_async(dispatch_get_main_queue(), ^{
+                            NSItemProvider *p = [NSItemProvider new]; [p registerDataRepresentationForTypeIdentifier:@"public.png" visibility:NSItemProviderRepresentationVisibilityAll loadHandler:^NSProgress *(void (^done)(NSData *, NSError *)) {
+                                rl_log(@"[CMD]   the image is asked for"); dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(sec * NSEC_PER_SEC)), dispatch_get_global_queue(0, 0), ^{ rl_log(@"[CMD]   the image is handed over"); done([[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(200, 200)] PNGDataWithActions:^(UIGraphicsImageRendererContext *c) { [UIColor.systemPinkColor setFill]; [c fillRect:CGRectMake(0, 0, 200, 200)]; }], nil); }); return nil; }];
+                            UIPasteboard.generalPasteboard.itemProviders = @[p]; }); }
+                    else if ([t[0] isEqualToString:@"wait"] && t.count > 1) usleep((useconds_t)(t[1].doubleValue * 1e6));
                     else if ([t[0] isEqualToString:@"home"]) dispatch_async(dispatch_get_main_queue(), ^{ [UIApplication.sharedApplication performSelector:NSSelectorFromString(@"suspend")]; });       // this app to the background
                     else if ([t[0] isEqualToString:@"hooks"]) rl_log(@"[CMD]   %@", rl_hook_stats());       // calls and time per hook
                     else if ([t[0] isEqualToString:@"x"]) cmd_x(t);
                     else if ([t[0] isEqualToString:@"pref"] && t.count > 3) { extern void prefs_set(NSString *, NSString *, id); extern id prefs_get(NSString *, NSString *);       // a tweak's setting, as the "Tweaks" tab would set it
-                        NSString *v = [t[3] hasPrefix:@"\""] ? [t[3] substringWithRange:NSMakeRange(1, t[3].length - 2)] : t[3]; id value = [v isEqualToString:@"default"] ? nil : [v isEqualToString:@"YES"] ? (id)@YES : [v isEqualToString:@"NO"] ? (id)@NO : ((isdigit([v characterAtIndex:0]) || [v characterAtIndex:0] == '-') ? (id)@(v.doubleValue) : (id)v);
+                        NSString *v = [[t subarrayWithRange:NSMakeRange(3, t.count - 3)] componentsJoinedByString:@" "]; if ([v hasPrefix:@"\""] && v.length > 1) v = [v substringWithRange:NSMakeRange(1, v.length - 2)]; id value = [v isEqualToString:@"default"] ? nil : [v isEqualToString:@"YES"] ? (id)@YES : [v isEqualToString:@"NO"] ? (id)@NO : ((isdigit([v characterAtIndex:0]) || [v characterAtIndex:0] == '-') ? (id)@(v.doubleValue) : (id)v);
                         prefs_set(t[1], t[2], value); rl_log(@"[CMD]   %@.%@ = %@", t[1], t[2], prefs_get(t[1], t[2])); }
                     else if ([t[0] isEqualToString:@"js"] && line.length > 3) { extern NSString *script_eval(NSString *); rl_log(@"[CMD]   %@", script_eval([line substringFromIndex:3])); }      // a line of JavaScript, as a script tweak would run it
                     else if ([t[0] isEqualToString:@"enter"] && t.count > 1) app_inject(t[1], nil);       // tweaks into an app, as the "Apps" tab does it
+                    else if ([t[0] isEqualToString:@"kb"] && t.count > 1) { extern void show_keyboard(BOOL); show_keyboard([t[1] intValue] != 0); }       // this app asks for a keyboard (1) or lets it go (0)
+                    else if ([t[0] isEqualToString:@"ctx"]) dispatch_sync(dispatch_get_main_queue(), ^{      // render contexts of this app, and all of its scenes
+                        for (id c in [NSClassFromString(@"CAContext") valueForKey:@"allContexts"]) { CALayer *l = [c valueForKey:@"layer"]; UIWindow *w = (UIWindow *)l.delegate; BOOL win = [w isKindOfClass:UIWindow.class];
+                            rl_log(@"[CMD]   context %@ %@ %@ scene %@", [c valueForKey:@"contextId"], win ? w.class : l.class, win ? NSStringFromCGRect(w.frame) : @"", win ? w.windowScene.class : nil);
+                            if (win && t.count > 1 && [NSStringFromClass(w.class) containsString:t[1]]) for (NSString *line in [[w valueForKey:@"recursiveDescription"] componentsSeparatedByString:@"\n"]) rl_log(@"[CMD]   %@", line); }
+                        SEL inc = NSSelectorFromString(@"_scenesIncludingInternal:"); if ([UIScene respondsToSelector:inc]) for (id sc in ((id (*)(id, SEL, BOOL))objc_msgSend)(UIScene.class, inc, YES)) rl_log(@"[CMD]   scene %@", [sc class]); });
+                    else if ([t[0] isEqualToString:@"own"]) dispatch_sync(dispatch_get_main_queue(), ^{      // this app's own scenes and windows
+                        for (UIScene *sc in UIApplication.sharedApplication.connectedScenes) { rl_log(@"[CMD]   SCENE %@ %@ state %ld", sc.class, sc.session.persistentIdentifier, (long)sc.activationState);
+                            SEL all = NSSelectorFromString(@"_allWindows"); NSArray *ws = [sc respondsToSelector:all] ? [sc valueForKey:@"_allWindows"] : [sc isKindOfClass:UIWindowScene.class] ? ((UIWindowScene *)sc).windows : nil;
+                            for (UIWindow *w in ws) { rl_log(@"[CMD]   WINDOW %@ %@ hidden %d", w.class, NSStringFromCGRect(w.frame), w.hidden); if (t.count > 1 && [NSStringFromClass(w.class) containsString:t[1]]) rl_log(@"[CMD]   %@", [w valueForKey:@"recursiveDescription"]); } } });
+                    else if ([t[0] isEqualToString:@"window"] && t.count > 1) { extern void mw_createWindowForApp(NSString *bundleID, NSString *sceneID); NSString *bid = t[1]; dispatch_async(rl_tweak_queue(), ^{ mw_createWindowForApp(bid, nil); }); }       // MilkyWay: a running app in a window
                     else if ([t[0] isEqualToString:@"apps"]) for (TargetApp *a in app_list()) rl_log(@"[CMD]   %@ %@ (%@)", a.bundle, a.name, a.executable);
                     else if ([t[0] isEqualToString:@"app"] && line.length > 4) rl_log(@"[CMD]   %@", app_eval([line substringFromIndex:4]));       // a line of JavaScript in the app entered last
                     else if ([t[0] isEqualToString:@"apphooks"]) rl_log(@"[CMD]   %@", app_hook_stats());

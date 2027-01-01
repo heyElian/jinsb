@@ -9,15 +9,23 @@
 @end
 
 NSArray<TargetApp *> *app_list(void);                       // the installed apps a user can see, by name (asks SpringBoard; empty before Inject)
+NSArray<TargetApp *> *app_list_known(void);                 // the same list as it was seen last; asks nobody
+BOOL springboard_answers(double seconds);                   // its main thread carries out a call within that time (not from the main thread)
+void app_show_page(UIViewController *from, NSString *bundle);        // the "Apps" tab with the page of that app (AppsUI.m)
 BOOL app_is_running_tweaks(NSString *bundle);               // an engine of this run stands in that app
+void app_each_running(void (^each)(NSString *bundle, int pid));      // those apps (asks SpringBoard)
+BOOL app_is_entering(void);                                 // an app is being entered: it stands still, and this app must not end now
 void app_inject(NSString *bundle, void (^done)(NSString *error));       // done on the main queue; nil = the tweaks run
 NSArray<NSDictionary *> *app_tweaks(NSString *bundle);      // the installed packages with that "app"
 
 // switches of a source tweak, whichever process it runs in
 void tweak_script_set_active(NSString *identifier, BOOL on);
 BOOL tweak_script_is_running(NSString *identifier);
+BOOL tweak_script_is_loaded(NSString *identifier);        // started in this run, whether it is on or off
 NSString *app_eval(NSString *code);                         // development: a line of JavaScript in the app entered last (Cmd.m)
 NSString *app_hook_stats(void);
+NSString *app_eval_in(NSString *bundle, NSString *code);       // the same in a certain app
+extern NSString *const KeyboardApp;                         // the process that shows the keyboard of every app (KeyboardStyle.m)
 
 @interface AppsViewController : UITableViewController
 @end

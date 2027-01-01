@@ -1,4 +1,5 @@
 @import UIKit;
+@import QuartzCore;
 #import "Tweak.h"
 
 // Default settings
@@ -52,19 +53,62 @@ static NSAttributedString *buildTimeString(void) {
     return finalString;
 }
 
+// Our string has no colour of its own: the view's colour, which the status bar fits to what is behind it, is kept.
+static void setString(STUIStatusBarStringView *view, NSAttributedString *str) {
+    UIColor *colour = view.textColor;
+    view.attributedText = str;
+    if (colour) view.textColor = colour;
+}
+
+// The colour of a status bar style, without its font.
+static void applyStyleColor(STUIStatusBarStringView *view, id attributes) {
+    @try {
+        UIColor *colour = [attributes valueForKey:@"textColor"];
+        if (![colour isKindOfClass:[UIColor class]] || [colour isEqual:view.textColor]) return;
+        view.textColor = colour;
+    } @catch (__unused NSException *e) {}
+}
+
 static void refreshTrackedViews(void) {
     NSAttributedString *str = buildTimeString();
-    for (STUIStatusBarStringView *view in trackedTimeViews) {
+    for (STUIStatusBarStringView *view in [trackedTimeViews allObjects]) {     // a copy: a hook can add a clock meanwhile
         if (view.window || view.superview) {
             view.numberOfLines = 2;                       // keep 2-line layout so the date isn't clipped
             view.textAlignment = NSTextAlignmentCenter;
-            view.attributedText = str;
+            setString(view, str);
         }
     }
 }
 
+// The status bar's style sets one large font for the whole label. applyStyleAttributes: below keeps it away from our two
+// lines, but only while the hook answers: when jinsb was closed, held back or slow, SpringBoard ran its own method, and time
+// and date both stay in the large font until the text changes. So the font of the last character (the date) is looked at.
+static void repairView(STUIStatusBarStringView *view, NSAttributedString *str) {
+    NSString *text = view.text;
+    if (!text.length || ![text isEqualToString:str.string]) return;          // not our text (another tweak's clock, a new minute)
+    UIFont *font = [view.attributedText attribute:NSFontAttributeName atIndex:text.length - 1 effectiveRange:NULL];
+    if (font && fabs(font.pointSize - fontSize2) < 0.1 && view.numberOfLines == 2) return;
+    view.numberOfLines = 2;
+    view.textAlignment = NSTextAlignmentCenter;
+    setString(view, str);
+    NSLog(@"[2nd] the clock had the status bar's font: set again");
+}
+// The known views every 2 s. All views of the status bars (a walk through every window) only at the start, after a pause of
+// this timer (the hooks were not answering then either), and now and then while no view is known.
+static void repairFonts(void) {
+    static CFTimeInterval last, lastWalk; static unsigned ticks;
+    CFTimeInterval now = CACurrentMediaTime(); BOOL paused = !last || now - last > 3; last = now;
+    if (!paused && (++ticks & 1)) return;
+    NSAttributedString *str = buildTimeString(); BOOL any = NO;
+    for (STUIStatusBarStringView *view in trackedTimeViews.allObjects) if (view.window) { any = YES; if (!paused) repairView(view, str); }
+#ifdef RL_TWEAK_H
+    if (paused || (!any && now - lastWalk > 20)) { lastWalk = now; for (STUIStatusBarStringView *view in rl_find_views("STUIStatusBarStringView")) repairView(view, str); }
+#endif
+}
+
 // Ticks every second but only rebuilds/relayouts when the minute string actually changes.
 static void tickRefresh(void) {
+    @try { repairFonts(); } @catch (__unused NSException *e) {}
     NSString *nowPlain = buildTimeString().string;
     if (lastPlain && [nowPlain isEqualToString:lastPlain]) return;
     lastPlain = nowPlain;
@@ -92,7 +136,7 @@ static void applyTimeString(STUIStatusBarStringView *view) {
     @autoreleasepool {
         view.textAlignment = NSTextAlignmentCenter;
         view.numberOfLines = 2;
-        view.attributedText = buildTimeString();
+        setString(view, buildTimeString());
 
         if (!trackedTimeViews)
             trackedTimeViews = [NSHashTable weakObjectsHashTable];
@@ -114,8 +158,13 @@ static BOOL isClock(NSString *text) {
 %hook STUIStatusBarStringView
 
 - (void)applyStyleAttributes:(id)arg1 {
-    if (![trackedTimeViews containsObject:self] && !isClock(self.text)) {
+    // Two lines are our own string: the style would give time and date the status bar's large font. (The list of
+    // tracked views alone does not tell: it is weak, and in jinsb the object standing for a view can go away before the view.)
+    NSString *text = self.text;
+    if (![trackedTimeViews containsObject:self] && !isClock(text) && !(text && [text rangeOfString:@"\n"].location != NSNotFound)) {
         %orig;
+    } else if (arg1) {
+        applyStyleColor(self, arg1);          // else the clock keeps an old colour: white on a light wallpaper
     }
 }
 
@@ -142,7 +191,7 @@ static BOOL isClock(NSString *text) {
 - (void)didMoveToWindow {
     %orig;
     if (self.window && self.numberOfLines == 2) {
-        self.attributedText = buildTimeString();
+        setString(self, buildTimeString());
     }
 }
 

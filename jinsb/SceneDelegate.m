@@ -18,8 +18,8 @@
     // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
     // This delegate does not imply the connecting scene or session are new (see `application:configurationForConnectingSceneSession` instead).
     // two tabs: the log with the actions, and the tweaks with their settings (PrefsUI.m)
-    static dispatch_once_t once; dispatch_once(&once, ^{ prefs_keep_copy(); });
-    UINavigationController *log = [[UINavigationController alloc] initWithRootViewController:[MainViewController new]];
+    prefs_keep_copy();
+    UINavigationController *log = [[UINavigationController alloc] initWithRootViewController:[MainViewController shared]];
     log.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Log") image:[UIImage systemImageNamed:@"text.alignleft"] tag:0];
     UINavigationController *tweaks = [[UINavigationController alloc] initWithRootViewController:[TweaksViewController new]];
     tweaks.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Tweaks") image:[UIImage systemImageNamed:@"slider.horizontal.3"] tag:1];
@@ -33,6 +33,24 @@
     if ([NSProcessInfo.processInfo.arguments containsObject:@"tab=sources"]) tabs.selectedIndex = 3;
     self.window.rootViewController = tabs;
     [log.viewControllers.firstObject loadViewIfNeeded];      // the log's controller reads the launch arguments, whichever tab is in front
+    [sources.viewControllers.firstObject loadViewIfNeeded];  // it looks for updates and puts their number on its tab
+    if (connectionOptions.URLContexts.count) [self handleURLContexts:connectionOptions.URLContexts];
+}
+
+- (void)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)URLContexts {
+    [self handleURLContexts:URLContexts];
+}
+
+- (void)handleURLContexts:(NSSet<UIOpenURLContext *> *)contexts {
+    NSURL *url = contexts.anyObject.URL;
+    if (!url || !url.isFileURL) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UITabBarController *tabs = [self.window.rootViewController isKindOfClass:UITabBarController.class] ? (UITabBarController *)self.window.rootViewController : nil;
+        if (tabs && tabs.viewControllers.count > 3) tabs.selectedIndex = 3;
+        UIViewController *host = tabs ? tabs.selectedViewController : self.window.rootViewController;
+        while (host.presentedViewController) host = host.presentedViewController;
+        if (host) sources_present_import(host, url);
+    });
 }
 
 
