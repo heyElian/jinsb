@@ -25,14 +25,11 @@ NSDictionary *sources_installed_package(NSString *identifier);
 NSDictionary *sources_available_package(NSString *identifier);
 void sources_install(NSDictionary *package, void (^done)(NSString *error));     // also an update
 void sources_uninstall(NSString *identifier);
-// The same tweak for one app, beside the original: a copy with an identifier, settings and a switch of its own ("copyOf" names the
-// original, whose updates it gets). A package that is made for that app is installed as it is.
-void sources_install_for_app(NSDictionary *package, NSString *bundle, void (^done)(NSString *error));
-NSArray<NSDictionary *> *sources_library(void);     // what can be added to an app: the installed packages and the local library, without copies
 NSString *sources_sanitize_id(NSString *raw);       // makes a valid package identifier from a filename or label
 void sources_import_local(NSDictionary *package, void (^done)(NSString *error)); // saves to the local library and installs it
 void sources_local_remove(NSString *identifier);    // removes from the local library (keeps installed state unless uninstalled)
 void sources_present_import(UIViewController *from, NSURL *url); // imports a .json or .js file URL and presents result/form
+void app_show_page(UIViewController *from, NSString *bundle);    // the "Apps" tab with the page of that app (AppsUI.m)
 NSArray<NSDictionary *> *sources_search(NSString *query, NSString *url);   // packages that hold every word of the query, those with it in the name first; url: of that source only
 BOOL sources_match(NSString *in, NSString *query);
 NSString *sources_words(NSDictionary *package);                     // what a search looks at

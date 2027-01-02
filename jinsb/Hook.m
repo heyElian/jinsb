@@ -330,7 +330,7 @@ static void handle_hook(int idx) {
 }
 // local ___invoking___: calls fn (signed function pointer) with the registers of `frame`, stores the result registers
 void rl_local_invoke(void *fn, void *retbuf, void *frame, uint64_t size) {
-    void (*inv)(void *, void *, void *, uint64_t) = ptrauth_sign_unauthenticated((void *)pump_invoking_local(), ptrauth_key_function_pointer, 0); inv(fn, retbuf, frame, size);
+    void (*inv)(void *, void *, void *, uint64_t) = ptrauth_sign_unauthenticated((void *)pump_invoking(), ptrauth_key_function_pointer, 0); inv(fn, retbuf, frame, size);
 }
 
 // A tweak expects its hooks on the main thread, in step with its timers and main-queue blocks. So the hook thread

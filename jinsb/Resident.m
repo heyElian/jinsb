@@ -19,7 +19,6 @@
 #import "Inject.h"
 #import "Pump.h"
 #import "Prefs.h"
-extern NSString *app_log_word(NSString *english);      // LogText.m: a status word ("started", "on") in the language of the app
 #import "LastCall.h"
 #import <UIKit/UIKit.h>
 #include <sys/utsname.h>
@@ -93,11 +92,6 @@ static NSString *build_id(void) { uint64_t h = 0xcbf29ce484222325ull; for (const
 // A virtual machine of JavaScriptCore with resident.js in it. There are two, see there: the router and the scripts.
 static const char *machine(NSString *role, uint64_t router, uint64_t *out) {       // NULL = done, else what went wrong
     uint64_t vm = rl_m(rl_m(rl_class("JSVirtualMachine"), "alloc", 0), "init", 0), ctx = vm ? rl_m(rl_m(rl_class("JSContext"), "alloc", 0), "initWithVirtualMachine:", 1, vm) : 0; if (vm) rl_release_later(vm); if (!ctx) return "no JavaScript context";
-    // While it collects, JavaScriptCore looks up every object a script holds in this table, on a thread of its own, and asks the object for its -hash. Where a
-    // script has hooked a method that -hash calls (-type of a status bar entry), that thread entered JavaScript, and the target was ended for it. Here the pointer
-    // is the key: no method of the object is called. (5 = weak memory, 256 = compared as pointers; the table is empty now and stays with the machine)
-    uint64_t table = rl_class("NSMapTable") && rl_c("class_getInstanceVariable", 2, rl_class("JSVirtualMachine"), rl_cstr("m_externalObjectGraph")) ? rl_m(rl_m(rl_class("NSMapTable"), "alloc", 0), "initWithKeyOptions:valueOptions:capacity:", 3, 261ull, 0ull, 0ull) : 0;
-    if (table) rl_c("object_setInstanceVariable", 3, vm, rl_cstr("m_externalObjectGraph"), table); else rl_log(@"[STAY] %@: the table of held objects is not where it was: a hook of a method that -hash calls can end the target", role);
     uint64_t mem = rl_c("mmap", 6, 0ull, (uint64_t)MEMORY, (uint64_t)(PROT_READ | PROT_WRITE), (uint64_t)(MAP_PRIVATE | MAP_ANON), 0xffffffffull, 0ull); if (!mem || (mem & 0xfff)) { rl_release_later(ctx); return "no memory"; }
 #ifndef RL_APP_ENGINE
     extern uint64_t g_inj_sbpid; const char *file = router ? last_call_stay_path((int)g_inj_sbpid) : NULL;       // the last page is a file this app can read after a crash; where that fails it is memory like the rest
@@ -166,14 +160,14 @@ BOOL rl_resident_start(NSString *identifier, NSString *script) {
         if ([script lengthOfBytesUsingEncoding:NSUTF8StringEncoding] > LARGEST || !ready(YES)) return; follow_settings(identifier);
         NSString *r = call(@"start", @[identifier, settings_of(identifier), script]); drain(); done = [r isEqualToString:@"started"] || [r isEqualToString:@"here already"];
         if (!done) { call(@"stop", @[identifier]); drain(); } set_state(identifier, done ? @YES : nil);
-        if (done) rl_log(@"[JS %@] %@; it stays without jinsb", identifier, app_log_word(r)); else rl_log(@"[STAY] %@ did not start there: it runs in jinsb", identifier); } });
+        if (done) rl_log(@"[JS %@] %@; it stays without jinsb", identifier, r); else rl_log(@"[STAY] %@ did not start there: it runs in jinsb", identifier); } });
     return done;
 }
 BOOL rl_resident_has(NSString *identifier) { return state(identifier) != nil; }
 BOOL rl_resident_is_active(NSString *identifier) { return state(identifier).boolValue; }
 void rl_resident_set_active(NSString *identifier, BOOL active) {
     NSNumber *was = state(identifier); if (!was || was.boolValue == active) return; set_state(identifier, @(active));
-    later(^{ @autoreleasepool { if (!g_ctx || !g_rl_ready) return; if (active) call(@"setPrefs", @[identifier, settings_of(identifier)]); call(active ? @"switchOn" : @"switchOff", @[identifier]); rl_log(@"[JS %@] %@", identifier, app_log_word(active ? @"on" : @"off")); drain(); } });
+    later(^{ @autoreleasepool { if (!g_ctx || !g_rl_ready) return; if (active) call(@"setPrefs", @[identifier, settings_of(identifier)]); call(active ? @"switchOn" : @"switchOff", @[identifier]); rl_log(@"[JS %@] %@", identifier, active ? @"on" : @"off"); drain(); } });
 }
 void rl_resident_stop(NSString *identifier) { if (!state(identifier)) return; set_state(identifier, nil); later(^{ @autoreleasepool { if (!g_ctx || !g_rl_ready) return; call(@"stop", @[identifier]); rl_log(@"[JS %@] ended in the target", identifier); drain(); } }); }
 void rl_resident_adopt(NSArray<NSString *> *identifiers) {

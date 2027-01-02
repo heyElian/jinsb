@@ -68,15 +68,14 @@ uint64_t pump_fn(const char *name) {
 }
 // ___invoking___ is not exported: it is the BL target inside -[NSInvocation invokeUsingIMP:] that starts with
 // pacibsp ... str x1, [sp]
-uint64_t pump_invoking_local(void) {
-    static uint64_t r; if (r) return r;
+uint64_t pump_invoking(void) {
+    static uint64_t r; if (r) return inj_there(r);
     const uint32_t *imp = (const uint32_t *)((uint64_t)class_getMethodImplementation(NSInvocation.class, NSSelectorFromString(@"invokeUsingIMP:")) & USTRIP);
     for (int i = 0; i < 0x100; i++) { uint32_t w = imp[i]; if ((w & 0xfc000000) != 0x94000000) continue;
         int32_t off = (int32_t)(w << 6) >> 6; const uint32_t *t = imp + i + off;
         if (t[0] == 0xd503237f && t[4] == 0xf90003e1) { if (r && r != (uint64_t)t) return 0; r = (uint64_t)t; } }
-    return r;
+    return r ? inj_there(r) : 0;
 }
-uint64_t pump_invoking(void) { return inj_there(pump_invoking_local()); }
 
 int pump_local_create(Pump *p, const char *path, const char *name) {
     memset(p, 0, sizeof *p); strlcpy(p->path, path, sizeof p->path); p->name = name; pthread_mutex_init(&p->lock, NULL); p->scratch = PUMP_SCRATCH;

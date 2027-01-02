@@ -46,21 +46,17 @@ void rl_when_app_gone(id target, SEL selector, NSUInteger argument);
 
 @interface ScriptTweak : NSObject
 @property (nonatomic, copy) NSString *identifier;
-@property (nonatomic, copy) NSString *script;           // the text it runs: a package with another one replaces it (start())
 @property (nonatomic, strong) JSContext *context;
 @property (nonatomic) BOOL active;
 @property (nonatomic, strong) NSMutableArray *fixed;     // methods answered by a constant (always())
 @property (nonatomic, strong) NSMutableArray *keep;      // hook records
 @property (nonatomic, strong) NSMutableArray<JSValue *> *switches;      // onSwitch handlers
-@property (nonatomic, strong) NSMutableArray *hooks;     // its ScriptHooks, in the order they were made
-@property (nonatomic, strong) NSMutableArray *spare;     // the hooks of the version it replaced, until it takes them over
 @end
 @implementation ScriptTweak
 @end
 
 static JSVirtualMachine *gVM; static NSMutableDictionary<NSString *, ScriptTweak *> *gTweaks;
-static NSMutableArray<ScriptTweak *> *gReplaced;         // older versions: a hook cannot be taken out, so its record has to stay
-static void once(void) { static dispatch_once_t t; dispatch_once(&t, ^{ gVM = [JSVirtualMachine new]; gTweaks = [NSMutableDictionary dictionary]; gReplaced = [NSMutableArray array]; }); }
+static void once(void) { static dispatch_once_t t; dispatch_once(&t, ^{ gVM = [JSVirtualMachine new]; gTweaks = [NSMutableDictionary dictionary]; }); }
 static void fail(JSContext *c, NSString *format, ...) NS_FORMAT_FUNCTION(2, 3);
 static void fail(JSContext *c, NSString *format, ...) {
     va_list ap; va_start(ap, format); NSString *m = [[NSString alloc] initWithFormat:format arguments:ap]; va_end(ap);
@@ -249,7 +245,6 @@ static JSValue *js_send(JSContext *c, JSValue *target, NSString *name, JSValue *
 @property (nonatomic, weak) ScriptTweak *tweak;
 @property (nonatomic, strong) JSValue *fn;
 @property (nonatomic, copy) NSString *name;
-@property (nonatomic, copy) NSString *method;           // "-Class selector:", "+Class selector:"
 @end
 @implementation ScriptHook
 @end
@@ -378,7 +373,7 @@ static ScriptFixed *fixed_make(ScriptTweak *tw, NSString *cname, NSString *sname
 }
 
 static ScriptTweak *make_tweak(NSString *identifier) {
-    once(); ScriptTweak *tw = [ScriptTweak new]; tw.identifier = identifier; tw.active = YES; tw.keep = [NSMutableArray array]; tw.switches = [NSMutableArray array]; tw.fixed = [NSMutableArray array]; tw.hooks = [NSMutableArray array];
+    once(); ScriptTweak *tw = [ScriptTweak new]; tw.identifier = identifier; tw.active = YES; tw.keep = [NSMutableArray array]; tw.switches = [NSMutableArray array]; tw.fixed = [NSMutableArray array];
     JSContext *c = [[JSContext alloc] initWithVirtualMachine:gVM]; tw.context = c; c.name = identifier; __weak ScriptTweak *weak = tw;
     c.exceptionHandler = ^(JSContext *cc, JSValue *e) { cc.exception = e; };
     c[@"__log"] = ^(NSString *line) { rl_log(@"[JS %@] %@", identifier, line); };
@@ -394,14 +389,9 @@ static ScriptTweak *make_tweak(NSString *identifier) {
         if (!k || !p || !p.remote) { rl_log(@"[JS %@] hook: SpringBoard has no class %@", identifier, cname); return NO; }
         Class target = meta ? rl_object_getClass((id)k) : k; SEL sel = sel_registerName(sname.UTF8String);
         if (!target || !rl_class_getInstanceMethod(target, sel)) { rl_log(@"[JS %@] hook: %c[%@ %@] does not exist", identifier, meta ? '+' : '-', cname, sname); return NO; }
-        // The version this one replaced has hooked the method already: its hook calls this function from now on. (The
-        // function goes first: until the hook has its new tweak it belongs to one that is off, and passes the call on.)
-        NSString *method = [NSString stringWithFormat:@"%c%@ %@", meta ? '+' : '-', cname, sname];
-        for (ScriptHook *old in t.spare) if ([old.method isEqualToString:method]) { old.fn = fn; old.tweak = t; [t.keep addObject:old]; [t.hooks addObject:old]; [t.spare removeObject:old]; return YES; }
-        ScriptHook *hk = [ScriptHook new]; hk.tweak = t; hk.fn = fn; hk.name = sname; hk.method = method; [t.keep addObject:hk];
+        ScriptHook *hk = [ScriptHook new]; hk.tweak = t; hk.fn = fn; hk.name = sname; [t.keep addObject:hk];
         int token = rl_hook_generic(target, sel, js_hook, (__bridge void *)hk);
         if (token < 0) { rl_log(@"[JS %@] hook: %c[%@ %@] could not be hooked", identifier, meta ? '+' : '-', cname, sname); return NO; }
-        [t.hooks addObject:hk];
         (void)cc; return YES; };
     // filter(): an array argument goes through an NSPredicate in the target itself, on whatever thread the method is called
     c[@"__filter"] = ^JSValue *(NSString *cname, NSString *sname, int n, NSString *format) {
@@ -449,27 +439,12 @@ static ScriptTweak *make_tweak(NSString *identifier) {
     return tw;
 }
 
-// The switch of a tweak was turned: the script puts back what it changed (off) or applies it again (on). Tweak queue.
-static void tell_switch(ScriptTweak *tw, BOOL active) {
-    for (ScriptFixed *f in tw.fixed) fixed_apply(tw, f);
-    if (g_rl_ready) for (JSValue *fn in [tw.switches copy]) run_guarded(tw, @"onSwitch", ^{ [fn callWithArguments:@[@(active)]]; });
-}
-// The last thing an older version does: it is switched off, and its timers end. Tweak queue.
-static void retire(ScriptTweak *tw) {
-    if (tw.active) { tw.active = NO; tell_switch(tw, NO); }
-    for (id o in tw.keep) if ([o conformsToProtocol:@protocol(OS_dispatch_source)]) dispatch_source_cancel((dispatch_source_t)o);
-    @synchronized (gTweaks) { if (![gReplaced containsObject:tw]) [gReplaced addObject:tw]; }
-}
 static BOOL start(NSString *identifier, NSString *script) {
     once(); if (!g_rl_ready || !script.length) return NO;
-    ScriptTweak *old; @synchronized (gTweaks) { old = gTweaks[identifier]; if (old && [old.script isEqualToString:script]) { old.active = YES; return YES; } }
-    if (old) rl_log(@"[JS %@] the package has another script: it replaces the one that ran", identifier);
-    if (rl_resident_wanted()) {          // it lives in the target from now on (Resident.m); what an older version of it did from here ends first
-        if (old) { if (rl_on_tweak_thread()) retire(old); else dispatch_sync(rl_tweak_queue(), ^{ retire(old); }); }
-        if (rl_resident_start(identifier, script)) { @synchronized (gTweaks) { [gTweaks removeObjectForKey:identifier]; } return YES; } }
-    ScriptTweak *tw = make_tweak(identifier); tw.script = script; @synchronized (gTweaks) { gTweaks[identifier] = tw; }
-    void (^run)(void) = ^{ if (old) { retire(old); tw.spare = [old.hooks mutableCopy]; [tw.spare addObjectsFromArray:old.spare ?: @[]]; }
-        run_guarded(tw, @"start", ^{ [tw.context evaluateScript:script withSourceURL:[NSURL URLWithString:[NSString stringWithFormat:@"jinsb://%@/tweak.js", identifier]]]; }); };
+    @synchronized (gTweaks) { if (gTweaks[identifier]) { gTweaks[identifier].active = YES; return YES; } }
+    if (rl_resident_wanted() && rl_resident_start(identifier, script)) return YES;      // it lives in the target from now on (Resident.m)
+    ScriptTweak *tw = make_tweak(identifier); @synchronized (gTweaks) { gTweaks[identifier] = tw; }
+    void (^run)(void) = ^{ run_guarded(tw, @"start", ^{ [tw.context evaluateScript:script withSourceURL:[NSURL URLWithString:[NSString stringWithFormat:@"jinsb://%@/tweak.js", identifier]]]; }); };
     if (rl_on_tweak_thread()) run(); else dispatch_sync(rl_tweak_queue(), run);
     rl_log(@"[JS %@] started", identifier);
     return YES;
@@ -502,17 +477,15 @@ void script_start_all(void) {
 }
 void script_set_active(NSString *identifier, BOOL active) {
     once(); if (rl_resident_has(identifier)) {
-        // On: with the script as it is installed now. The engine there goes on with the one it has when that is the same, and replaces it otherwise (an update, a new import).
-        if (active) dispatch_async(rl_tweak_queue(), ^{ @autoreleasepool { if (!script_start(identifier)) rl_resident_set_active(identifier, YES); } });
+        if (active && !rl_resident_is_active(identifier)) dispatch_async(rl_tweak_queue(), ^{ @autoreleasepool { if (!script_start(identifier)) rl_resident_set_active(identifier, YES); } });      // (on again: with the script as it is installed now)
         else rl_resident_set_active(identifier, active);
         return; }
     ScriptTweak *tw; @synchronized (gTweaks) { tw = gTweaks[identifier]; }
-    NSDictionary *p = tw && active ? sources_installed_package(identifier) : nil;
-    if (p && ![tw.script isEqualToString:p[@"script"]]) { script_start(identifier); return; }        // updated or imported again
     if (tw) {
         if (tw.active == active) return;
         tw.active = active; rl_log(@"[JS %@] %@", identifier, active ? @"on" : @"off (its hooks pass the calls on)");
-        void (^tell)(void) = ^{ tell_switch(tw, active); };
+        // the script puts back what it changed (off) or applies it again (on)
+        void (^tell)(void) = ^{ for (ScriptFixed *f in tw.fixed) fixed_apply(tw, f); if (g_rl_ready) for (JSValue *fn in [tw.switches copy]) run_guarded(tw, @"onSwitch", ^{ [fn callWithArguments:@[@(active)]]; }); };
         if (rl_on_tweak_thread()) tell(); else dispatch_async(rl_tweak_queue(), tell);
     }
     else if (active) script_start(identifier);

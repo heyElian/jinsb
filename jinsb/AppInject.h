@@ -9,9 +9,6 @@
 @end
 
 NSArray<TargetApp *> *app_list(void);                       // the installed apps a user can see, by name (asks SpringBoard; empty before Inject)
-NSArray<TargetApp *> *app_list_known(void);                 // the same list as it was seen last; asks nobody
-BOOL springboard_answers(double seconds);                   // its main thread carries out a call within that time (not from the main thread)
-void app_show_page(UIViewController *from, NSString *bundle);        // the "Apps" tab with the page of that app (AppsUI.m)
 BOOL app_is_running_tweaks(NSString *bundle);               // an engine of this run stands in that app
 void app_each_running(void (^each)(NSString *bundle, int pid));      // those apps (asks SpringBoard)
 BOOL app_is_entering(void);                                 // an app is being entered: it stands still, and this app must not end now

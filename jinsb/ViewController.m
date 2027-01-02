@@ -5,7 +5,6 @@
 #import "ViewController.h"
 #import "Inject.h"
 #import "KeepRunning.h"
-#import "AppInject.h"
 #import "Resident.h"
 #import "Prefs.h"
 #import "Sources.h"
@@ -23,8 +22,6 @@ static void inject_hook(void) { int r = inject_bootstrap(); app_log(r == 2 ? "[I
 
 #include <pthread.h>
 #include <sys/stat.h>
-#include <sys/time.h>
-extern NSString *app_log_word(NSString *english);      // LogText.m
 #include <sys/sysctl.h>
 #define LOG_MAX 4000000
 NSString *const AppLogDidChange = @"AppLogDidChange";
@@ -39,14 +36,14 @@ void app_log(const char *line) {
         if (!stat(f.fileSystemRepresentation, &st) && st.st_size > LOG_MAX) rename(f.fileSystemRepresentation, [Docs() stringByAppendingPathComponent:@"jinsb_log_old.txt"].fileSystemRepresentation);
         gLogFile = fopen(f.fileSystemRepresentation, "a"); if (gLogFile) fseek(gLogFile, 0, SEEK_END); }
     // lines of the injection are forced to disk: after a kernel panic they are the only record of how far it got
-    // Each line begins with the time of day; the date is on a line of its own, at the start of a run and when it changes.
-    static int day = -1; time_t now = time(NULL); struct tm tm; localtime_r(&now, &tm); char at[16], date[32] = ""; strftime(at, sizeof at, "%H:%M:%S", &tm);
-    if (day != tm.tm_yday) { day = tm.tm_yday; strftime(date, sizeof date, "[TIME] %Y-%m-%d\n", &tm); }
-    NSString *s = [NSString stringWithUTF8String:line]; s = s ? app_log_word(s) : @"(non-utf8 line)"; s = [NSString stringWithFormat:@"%s%s %@\n", date, at, s];
-    if (gLogFile) { fputs(s.UTF8String, gLogFile); fflush(gLogFile); if (!strncmp(line, "[INJ]", 5) || !strncmp(line, "[HOOK]", 6) || !strncmp(line, "[K]", 3) || !strncmp(line, "===", 3)) fcntl(fileno(gLogFile), F_FULLFSYNC); }
-    @synchronized (gLog) { [gLog appendString:s]; if (gLog.length > 1500000) [gLog deleteCharactersInRange:NSMakeRange(0, 500000)]; }
-    pthread_mutex_unlock(&fl);          // (both logs have the lines in the same order)
+    if (gLogFile) {         // the time, once a minute, on a line of its own
+        time_t now = time(NULL); static _Atomic long last; long m = now / 60;
+        if (atomic_exchange(&last, m) != m) { struct tm tm; localtime_r(&now, &tm); char t[48]; strftime(t, sizeof t, "[TIME] %Y-%m-%d %H:%M", &tm); fprintf(gLogFile, "%s\n", t); } }
+    if (gLogFile) { fprintf(gLogFile, "%s\n", line); fflush(gLogFile); if (!strncmp(line, "[INJ]", 5) || !strncmp(line, "[HOOK]", 6) || !strncmp(line, "[K]", 3) || !strncmp(line, "===", 3)) fcntl(fileno(gLogFile), F_FULLFSYNC); }
+    pthread_mutex_unlock(&fl);
     NSLog(@"[jinsb] %s", line);
+    NSString *s = [NSString stringWithUTF8String:line] ?: @"(non-utf8 line)";
+    @synchronized (gLog) { [gLog appendFormat:@"%@\n", s]; if (gLog.length > 1500000) [gLog deleteCharactersInRange:NSMakeRange(0, 500000)]; }
     dispatch_async(dispatch_get_main_queue(), ^{ [NSNotificationCenter.defaultCenter postNotificationName:AppLogDidChange object:nil]; });
 }
 NSString *app_log_text(void) { if (!gLog) return @""; @synchronized (gLog) { return [gLog copy]; } }
@@ -265,24 +262,14 @@ static void log_device(void) {
     // A second injection into a SpringBoard whose main thread already waits on this app's hooks borrows that very
     // thread again and stops it for good: the phone freezes. Once per run of the app is all it takes.
     if (g_rl_ready && !inj_target_alive()) { [self alert:T(@"Inject") text:T(@"SpringBoard has restarted, so the tweaks have stopped. Close this app, open it again and tap Inject.") action:nil]; return; }
-    if (g_rl_ready) {        // (its process can be there and its main thread stand still: then nothing runs, whatever this app thinks)
-        static BOOL asking; if (asking) return; asking = YES;
-        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ BOOL ok = springboard_answers(3); if (!ok) rl_log(@"[INJ] SpringBoard's main thread does not answer");
-            dispatch_async(dispatch_get_main_queue(), ^{ asking = NO; if (ok) { [self alreadyInjected]; return; }
-                [self alert:T(@"Inject") text:T(@"SpringBoard does not answer, so the tweaks stand still. Tap Respring. Then close this app, open it again and tap Inject.") action:[UIAlertAction actionWithTitle:T(@"Respring") style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { [self respring]; }]]; }); });
-        return;
-    }
-    [self injectNow];
-}
-- (void)alreadyInjected {
+    if (g_rl_ready) {
         UIAlertController *a = [UIAlertController alertControllerWithTitle:T(@"Already injected") message:T(@"The tweaks are running. To start other tweaks, close this app, open it again and tap Inject.") preferredStyle:UIAlertControllerStyleAlert];
         if (keep_is_on(kKeepRunning) && !g_inj_local) {       // jinsb's card cannot be swiped away then: it ends and comes back by itself
             a.message = T(@"The tweaks are running. To start other tweaks, jinsb has to start again: it closes, and the tweaks are back after about half a minute.");
             [a addAction:[UIAlertAction actionWithTitle:T(@"Start again") style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { NSString *wait = keep_restart(); if (wait) [self alert:T(@"Start again") text:wait action:nil]; }]]; }
-        [a addAction:[UIAlertAction actionWithTitle:keep_is_on(kKeepRunning) ? T(@"Cancel") : T(@"OK") style:UIAlertActionStyleCancel handler:nil]]; [self presentViewController:a animated:YES completion:nil];
-}
-- (void)injectNow {
-    if (_busy) return; _busy = YES; set_pref(kUnsettled, YES); keep_injecting(!g_unasked); g_unasked = NO; UIApplication.sharedApplication.idleTimerDisabled = YES; [self showState];      // (the display stays on while it injects)
+        [a addAction:[UIAlertAction actionWithTitle:keep_is_on(kKeepRunning) ? T(@"Cancel") : T(@"OK") style:UIAlertActionStyleCancel handler:nil]]; [self presentViewController:a animated:YES completion:nil]; return;
+    }
+    if (_busy) return; _busy = YES; [self showState]; set_pref(kUnsettled, YES); keep_injecting(!g_unasked); g_unasked = NO; UIApplication.sharedApplication.idleTimerDisabled = YES;      // (the display stays on while it injects)
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         kernel_run(inject_hook);
         { extern int g_inj_armed, inject_target_phase2(void); if (g_inj_armed) inject_target_phase2(); }       // target mode (an ordinary app), see Inject.m

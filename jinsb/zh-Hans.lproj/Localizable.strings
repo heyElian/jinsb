@@ -328,7 +328,6 @@
 "[SOURCES] add %@: %@" = "[SOURCES] 添加 %@：%@";
 "[SOURCES] install %@: %@" = "[SOURCES] 安装 %@：%@";
 "[SOURCES] install %@: no source has it" = "[SOURCES] 安装 %@：没有源提供它";
-"[SOURCES] installed %@ %@" = "[SOURCES] 已安装 %@ %@";
 "[SOURCES] removed %@" = "[SOURCES] 已移除 %@";
 "[TWEAK] %@ is not for this device" = "[TWEAK] %@ 不适用于此设备";
 "[TWEAK] %@ is switched off (button \"Tweaks\", or the launch argument tweaks=name,name)" = "[TWEAK] %@ 已关闭（“插件”按钮，或启动参数 tweaks=name,name）";
@@ -468,14 +467,6 @@
 "The font of the home screen, the lock screen, notifications and Control Centre; no file of iOS is changed. For a font of your own put the ttf or otf file, or a folder with its regular and bold files, into On My iPhone > jinsb > Fonts in the Files app, then open this app again. Apps, the status bar clock and some texts of iOS keep their font." = "主屏幕、锁定屏幕、通知和控制中心的字体；不会更改 iOS 的任何文件。使用自己的字体：在“文件”App 中把 ttf 或 otf 文件，或包含常规体和粗体文件的文件夹，放入 我的 iPhone > jinsb > Fonts，然后重新打开本 App。App、状态栏时钟和 iOS 的部分文字保持原字体。";
 "Another font for the home screen, the lock screen and Control Center" = "更换主屏幕、锁屏和控制中心的字体，可用自己的字体文件";
 "Black keyboard, or a picture or colour behind the keys, in all apps" = "自定义键盘外观：黑色键盘，或用图片、颜色作背景，所有 App 生效";
-"Add from library" = "从插件库添加";
-"Add from library…" = "从插件库添加…";
-"Made for this app" = "为此应用制作";
-"Other tweaks" = "其他插件";
-"System" = "系统";
-"The library is empty. Import a tweak in the Sources tab." = "插件库是空的。请先在“源”标签页导入插件。";
-"These are made for the system or for another app, and usually do nothing here. What is added is a copy: the original stays as it is." = "这些插件是为系统或其他应用写的，加到这里通常没有效果。添加的是一份副本，原来的插件保持不变。";
-"SpringBoard does not answer, so the tweaks stand still. Tap Respring. Then close this app, open it again and tap Inject." = "SpringBoard 没有响应，插件已全部停住。请先点“注销”，再关闭本应用，重新打开并点按“注入”。";
 "%@ is for an app and does not run yet. Open the page of the app and tap Inject there, each time the app has been closed." = "%@ 是给某个应用用的，现在还没有运行。请打开该应用的页面，在那里点按“注入”。应用每次被关闭后都要重新注入。";
 "Open the page" = "打开应用页";
 "Later" = "稍后";

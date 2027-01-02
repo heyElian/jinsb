@@ -217,24 +217,6 @@ NSDictionary *sources_available_package(NSString *identifier) {
         if ([p[@"id"] isEqualToString:identifier] && (!best || sources_compare_versions(p[@"version"], best[@"version"]) == NSOrderedDescending)) best = p;
     return best;
 }
-static NSDictionary *copy_for_app(NSDictionary *package, NSString *bundle) {
-    if ([text(package[@"app"]) isEqualToString:bundle]) return package;
-    NSMutableDictionary *m = [package mutableCopy]; m[@"app"] = bundle; m[@"copyOf"] = package[@"id"]; for (NSString *k in @[@"file", @"sha256"]) [m removeObjectForKey:k];
-    NSString *own = [NSString stringWithFormat:@"%@.in.%@", package[@"id"], bundle];        // (too long for a name: a digest stays apart from the others)
-    m[@"id"] = sources_sanitize_id(own.length <= 90 ? own : [@"copy." stringByAppendingString:sha256([own dataUsingEncoding:NSUTF8StringEncoding])]); return m;
-}
-// The original has a new version: its copies get it too, with their switches as they are.
-static void write_copy(NSDictionary *package, NSString *bundle) {
-    NSDictionary *m = copy_for_app(package, bundle); NSString *identifier = m[@"id"]; NSData *json = [NSJSONSerialization dataWithJSONObject:m options:0 error:nil];
-    if ([json writeToFile:installed_path(identifier) atomically:YES] && g_rl_ready && rl_tweak_on(identifier)) dispatch_async(rl_tweak_queue(), ^{ tweak_script_set_active(identifier, YES); });
-}
-NSArray<NSDictionary *> *sources_library(void) {
-    NSMutableArray *a = [NSMutableArray array]; NSMutableSet *seen = [NSMutableSet set]; NSArray *local = @[];
-    for (NSDictionary *s in sources_all()) if ([s[@"url"] isEqualToString:kLocalSourceURL]) local = s[@"packages"];
-    for (NSDictionary *p in [sources_installed() arrayByAddingObjectsFromArray:local]) { if (text(p[@"copyOf"]) || !text(p[@"script"]).length || [seen containsObject:p[@"id"]]) continue; [seen addObject:p[@"id"]]; [a addObject:p]; }
-    return a;
-}
-void sources_install_for_app(NSDictionary *package, NSString *bundle, void (^done)(NSString *error)) { sources_install(copy_for_app(package, bundle), done); }
 static BOOL found(NSString *in, NSArray<NSString *> *words) { for (NSString *w in words) if (w.length && ![in localizedStandardContainsString:w]) return NO; return YES; }
 BOOL sources_match(NSString *in, NSString *query) { return found(in, [query componentsSeparatedByCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet]); }
 NSString *sources_words(NSDictionary *p) { NSMutableArray *a = [NSMutableArray array]; for (NSString *k in @[@"name", @"id", @"author", @"section", @"description"]) if (text(p[k]).length) [a addObject:text(p[k])]; return [a componentsJoinedByString:@"\n"]; }
@@ -267,12 +249,13 @@ void sources_install(NSDictionary *package, void (^done)(NSString *error)) {
         if (![file isKindOfClass:NSDictionary.class] || !text(file[@"script"]).length) { finish(T(@"The package has no script.")); return; }
         if (text(file[@"id"]) && ![text(file[@"id"]) isEqualToString:identifier]) { finish(T(@"The package file is for another tweak.")); return; }
         NSMutableDictionary *m = [package mutableCopy]; [m addEntriesFromDictionary:file]; m[@"id"] = identifier; m[@"installed"] = @(NSDate.date.timeIntervalSince1970);
+        NSDictionary *have = sources_installed_package(identifier); BOOL old = tweak_script_is_loaded(identifier) && ![text(have[@"version"]) isEqualToString:text(m[@"version"])];
         // the icon stays with the package, so that it shows without its source
         NSData *json = [NSJSONSerialization dataWithJSONObject:m options:0 error:nil];
         if (!json || ![json writeToFile:installed_path(identifier) atomically:YES]) { finish(T(@"The package could not be saved.")); return; }
-        rl_tweak_set(identifier, YES); rl_log(@"[SOURCES] installed %@ %@", identifier, m[@"version"]);
-        if (!text(m[@"copyOf"])) for (NSDictionary *c in sources_installed()) if ([text(c[@"copyOf"]) isEqualToString:identifier] && text(c[@"app"])) write_copy(m, c[@"app"]);
-        if (g_rl_ready) dispatch_async(rl_tweak_queue(), ^{ tweak_script_set_active(identifier, YES); });         // (a version that runs already is replaced)
+        rl_tweak_set(identifier, YES); rl_log(@"[SOURCES] installed %@ %@%@", identifier, m[@"version"], old ? @" (the old version runs until jinsb is closed)" : @"");
+        if (old) { NSMutableOrderedSet *w = waiting(); @synchronized (w) { [w addObject:identifier]; } }
+        if (g_rl_ready) dispatch_async(rl_tweak_queue(), ^{ if (!tweak_script_is_running(identifier)) tweak_script_set_active(identifier, YES); });
         finish(nil);
     };
     if (text(package[@"script"]).length) { store(package); return; }
@@ -312,6 +295,9 @@ void sources_import_local(NSDictionary *package, void (^done)(NSString *error)) 
     if (!json || ![json writeToFile:local_path(identifier) atomically:YES]) {
         finish(T(@"The package could not be saved.")); return;
     }
+    // (a script that runs already goes on until jinsb is closed: the Sources tab says so, also when the version number stayed the same)
+    NSDictionary *have = sources_installed_package(identifier);
+    if (have && tweak_script_is_loaded(identifier) && ![have[@"script"] isEqual:m[@"script"]]) { NSMutableOrderedSet *w = waiting(); @synchronized (w) { [w addObject:identifier]; } }
     reload_local_source();
     rl_log(@"[SOURCES] imported local %@ %@", identifier, m[@"version"]);
     sources_install(m, done);

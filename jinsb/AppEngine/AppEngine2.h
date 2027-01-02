@@ -54,7 +54,6 @@
 #define pump_fn ae2_pump_fn
 #define pump_frame ae2_pump_frame
 #define pump_invoking ae2_pump_invoking
-#define pump_invoking_local ae2_pump_invoking_local
 #define pump_local_create ae2_pump_local_create
 #define pump_own ae2_pump_own
 #define pump_ret ae2_pump_ret

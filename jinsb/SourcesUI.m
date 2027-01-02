@@ -1,6 +1,5 @@
 //  SourcesUI.m - the "Sources" tab: the list of sources, a source's packages, one package.
 #import "Sources.h"
-#import "AppInject.h"
 #import "Prefs.h"
 #import "Bridge.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>

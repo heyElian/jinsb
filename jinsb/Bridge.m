@@ -32,10 +32,9 @@
 #include <mach-o/ldsyms.h>
 
 extern void app_log(const char *line);
-extern NSString *app_log_render(NSString *format, va_list arguments), *app_log_word(NSString *english);      // LogText.m
-void rl_log(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = app_log_render(f, ap); va_end(ap);
+void rl_log(NSString *f, ...) { va_list ap; va_start(ap, f); NSString *s = [[NSString alloc] initWithFormat:f arguments:ap]; va_end(ap);
 #ifdef RL_APP_ENGINE
-    s = [NSString stringWithFormat:@"(%@) %@", inj_target_bundle(), [s stringByReplacingOccurrencesOfString:@"SpringBoard" withString:app_log_word(@"the app")]];
+    s = [NSString stringWithFormat:@"(%@) %@", inj_target_bundle(), [s stringByReplacingOccurrencesOfString:@"SpringBoard" withString:@"the app"]];
 #endif
     app_log(s.UTF8String); }
 extern const void *_dyld_get_shared_cache_range(size_t *length);
@@ -77,7 +76,7 @@ int rl_raw2(uint64_t fn, const void *frame, uint32_t flen, void *ret, int retain
             for (int i = 0; i < ncells && k < PUMP_K; i++) pump_set_at(p, k++, retfn, cells[i]); }      // objc_retain(*cell): the cell is the register frame
         int nr = rel_take(rel, PUMP_K - k);
         for (int i = 0; i < nr; i++) { uint64_t *f = pump_frame(p, k); memset(f, 0, PUMP_FRAME); f[0] = rel[i]; pump_set(p, k++, relfn, -1, PUMP_FRAME); }
-        int e2 = k ? pump_run(p, k, 30000) : 0; if (e2 && first) { SEL s = fn == pump_fn("objc_msgSend") ? (SEL)(void *)inj_here(RL_X(frame, 1)) : NULL; rl_log(@"[BRIDGE] the call without an answer: %s", s ? sel_getName(s) : "a C function"); } if (first) { e = e2; if (!e) memcpy(ret, pump_ret(p, 0), RL_FRAME); }
+        int e2 = k ? pump_run(p, k, 30000) : 0; if (first) { e = e2; if (!e) memcpy(ret, pump_ret(p, 0), RL_FRAME); }
         pump_end(p); if (e2 || g_nrel < 64) break;
     }
     return e;
@@ -360,7 +359,7 @@ id rl_import(uint64_t r, int keep, int owned) {
     if (!keep) switch (k) {
         case K_STR: { uint64_t t; uint64_t len = rl_c("CFStringGetLength", 1, r), cap = len * 4 + 8;
             if (cap <= 0x40000) { char *l = rl_scratch(cap, &t); if (rl_c("CFStringGetCString", 4, r, t, cap, 0x08000100ull) & 1) o = [NSString stringWithUTF8String:l] ?: @""; } break; }
-        case K_NUM: o = r == inj_there((uint64_t)(const void *)kCFBooleanTrue) ? @YES : r == inj_there((uint64_t)(const void *)kCFBooleanFalse) ? @NO : (rl_c("CFNumberIsFloatType", 1, r) & 1) ? @(m_ret_d(r, "doubleValue")) : @((long long)rl_m(r, "longLongValue", 0)); break;
+        case K_NUM: o = r == (uint64_t)kCFBooleanTrue ? @YES : r == (uint64_t)kCFBooleanFalse ? @NO : (rl_c("CFNumberIsFloatType", 1, r) & 1) ? @(m_ret_d(r, "doubleValue")) : @((long long)rl_m(r, "longLongValue", 0)); break;
         case K_ARR: o = import_array(r); break;
         case K_SET: { uint64_t all = rl_m_retained(r, "allObjects", 0); NSArray *a = all ? import_array(all) : nil; rl_release_later(all); if (a) o = [NSSet setWithArray:a]; break; }
         case K_DICT: { uint64_t n = rl_m(r, "count", 0); if (n > 10000) break; if (!n) { o = @{}; break; }
@@ -386,7 +385,7 @@ void rl_release_owned(NSMutableArray *owned) { for (NSNumber *n in owned) { uint
 static uint64_t export_depth(id o, NSMutableArray *owned, int depth);
 static uint64_t export_many(NSArray *items, NSMutableArray *tmp, int depth, uint64_t *t_out, uint64_t extra) {      // remote buffer of object pointers (and room for `extra` more)
     NSUInteger n = items.count; NSMutableData *vals = [NSMutableData dataWithLength:8 * n]; uint64_t *v = vals.mutableBytes;
-    for (NSUInteger i = 0; i < n; i++) { v[i] = export_depth(items[i], tmp, depth + 1); if (!v[i]) v[i] = inj_there((uint64_t)kCFNull); }
+    for (NSUInteger i = 0; i < n; i++) { v[i] = export_depth(items[i], tmp, depth + 1); if (!v[i]) v[i] = (uint64_t)kCFNull; }
     uint64_t *l = rl_scratch(8 * (n + extra), t_out); memcpy(l, v, 8 * n); return n;
 }
 static uint64_t export_depth(id o, NSMutableArray *owned, int depth) {
@@ -409,7 +408,7 @@ static uint64_t export_depth(id o, NSMutableArray *owned, int depth) {
     } else if ([o isKindOfClass:NSDictionary.class] && depth < 16 && [o count] <= 4000) {
         NSArray *keys = [(NSDictionary *)o allKeys]; NSMutableArray *vals = [NSMutableArray array], *tmp = [NSMutableArray array]; for (id key in keys) [vals addObject:[(NSDictionary *)o objectForKey:key]];
         uint64_t n = keys.count; NSMutableData *kv = [NSMutableData dataWithLength:16 * n]; uint64_t *v = kv.mutableBytes;
-        for (uint64_t i = 0; i < n; i++) { v[i] = export_depth(vals[i], tmp, depth + 1) ?: inj_there((uint64_t)kCFNull); v[n + i] = export_depth(keys[i], tmp, depth + 1) ?: inj_there((uint64_t)kCFNull); }
+        for (uint64_t i = 0; i < n; i++) { v[i] = export_depth(vals[i], tmp, depth + 1) ?: (uint64_t)kCFNull; v[n + i] = export_depth(keys[i], tmp, depth + 1) ?: (uint64_t)kCFNull; }
         uint64_t t; void *l = rl_scratch(16 * n + 16, &t); memcpy(l, v, 16 * n);
         r = rl_m_retained(rl_class([o isKindOfClass:NSMutableDictionary.class] ? "NSMutableDictionary" : "NSDictionary"), "dictionaryWithObjects:forKeys:count:", 3, t, t + 8 * n, n); rl_release_owned(tmp);
     } else if ([o isKindOfClass:NSDate.class]) r = m_arg_d(rl_class("NSDate"), "dateWithTimeIntervalSinceReferenceDate:", [(NSDate *)o timeIntervalSinceReferenceDate]);

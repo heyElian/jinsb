@@ -2,7 +2,6 @@
 #import "AppInject.h"
 #include <signal.h>
 #import "Bridge.h"
-#import "Inject.h"
 #import "KeepRunning.h"
 #import "Kernel.h"
 #import "Prefs.h"
@@ -50,24 +49,8 @@ static void locations(TargetApp *a) {       // the two paths, asked for only whe
     NSString *(^path)(id) = ^NSString *(id url) { NSString *p = url ? ((NSString *(*)(id, SEL))objc_msgSend)(url, @selector(path)) : nil; return p.length && ![p hasPrefix:@"/private"] ? [@"/private" stringByAppendingString:p] : p; };
     a.path = path([proxy bundleURL]); a.container = path([proxy dataContainerURL]);
 }
-// The list is kept: SpringBoard's main thread has to ask another process for it and stands still meanwhile. Until now every import asked again,
-// also while iOS was still opening this app with a shared file (1 Jan 2027: no answer from that moment on, then SpringBoard had to start again).
-static NSArray<TargetApp *> *gApps; static double gAppsAt; static NSObject *apps_lock(void) { static NSObject *o; static dispatch_once_t once; dispatch_once(&once, ^{ o = [NSObject new]; }); return o; }
-static NSArray<TargetApp *> *ask_for_apps(void);
-NSArray<TargetApp *> *app_list_known(void) { @synchronized (TargetApp.class) { return gApps ?: @[]; } }
 NSArray<TargetApp *> *app_list(void) {
-    if (!g_rl_ready) return app_list_known();
-    @synchronized (apps_lock()) {            // one question at a time
-        NSArray *known = app_list_known(); if (known.count && CFAbsoluteTimeGetCurrent() - gAppsAt < 300) return known;
-        if (!inj_target_alive() || !springboard_answers(3)) return known;
-        NSArray *now = ask_for_apps(); if (!now.count) return known; @synchronized (TargetApp.class) { gApps = now; } gAppsAt = CFAbsoluteTimeGetCurrent(); return now; }
-}
-BOOL springboard_answers(double seconds) {
-    dispatch_semaphore_t s = dispatch_semaphore_create(0); dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ if (rl_c("getpid", 0)) dispatch_semaphore_signal(s); });
-    return !dispatch_semaphore_wait(s, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)));
-}
-static NSArray<TargetApp *> *ask_for_apps(void) {
-    NSMutableArray *out = [NSMutableArray array];
+    if (!g_rl_ready) return @[]; NSMutableArray *out = [NSMutableArray array];
     @try { for (id p in [[(id)rl_getClass("LSApplicationWorkspace") defaultWorkspace] allInstalledApplications]) {
             if (![[p applicationType] isEqualToString:@"User"]) continue;
             TargetApp *a = describe(p); if (a && ![a.bundle isEqualToString:NSBundle.mainBundle.bundleIdentifier]) [out addObject:a]; }
@@ -103,10 +86,7 @@ void show_keyboard(BOOL on) {
 }
 static void kernel_part(void) { int r = gNow->bootstrap(); if (r == 0) *gNow->armed = 1; app_log(r == 2 || r == 0 ? "[APPS] the app's threads are prepared" : "[APPS] the app could not be prepared"); }
 static NSString *enter(NSString *bundle) {
-    rl_log(@"[APPS] asked to enter %@", bundle);
     if (!g_rl_ready) return T(@"Tap Inject on the Log tab first.");
-    if (!inj_target_alive()) return T(@"SpringBoard has restarted, so the tweaks have stopped. Close this app, open it again and tap Inject.");
-    if (!springboard_answers(5)) return T(@"SpringBoard does not answer, so the tweaks stand still. Tap Respring. Then close this app, open it again and tap Inject.");
     BOOL keyboard = [bundle isEqualToString:KeyboardApp];
     if (engine_of(bundle)) { if (!keyboard) open_app(bundle, NO); return nil; }
     engine *e = NULL; for (int i = 0; i < NE && !e; i++) if (!gE[i].used) e = &gE[i];

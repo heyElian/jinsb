@@ -34,8 +34,7 @@ extern int64_t inj_delta;
 uint64_t inj_there(uint64_t own); uint64_t inj_here(uint64_t theirs);      // inj_here: 0 = not an address of the target's shared cache
 uint64_t pump_own(const char *name);                                         // the address in this app
 uint64_t pump_sym(const char *name);                                         // dlsym, stripped; 0 = missing
-uint64_t pump_invoking_local(void);                                          // CoreFoundation ___invoking___ in this app
-uint64_t pump_invoking(void);                                                // CoreFoundation ___invoking___ in the target
+uint64_t pump_invoking(void);                                                // CoreFoundation ___invoking___
 
 // One turn: up to PUMP_K calls in order. pump_begin locks the pump, pump_end unlocks it.
 void  pump_begin(Pump *p);
