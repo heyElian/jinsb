@@ -17,7 +17,10 @@ function build() {
   both.appendAttributedString_(cls("NSAttributedString").alloc().initWithString_("\n"));
   both.appendAttributedString_(line(day.stringFromDate_(now), size("dateSize", 8), 0)); return both;
 }
-function show(view, text) { view.setTextAlignment_(1); view.setNumberOfLines_(2); view.setAttributedText_(text || build()); clocks.addObject_(view); }
+// Our string has no colour of its own: the view's colour, which the status bar fits to what is behind it, is kept.
+function write(view, text) { const colour = view.textColor(); view.setAttributedText_(text); if (colour) view.setTextColor_(colour); }
+function paint(view, attributes) { const c = attributes.valueForKey_("textColor"), old = view.textColor(); if (c && c.isKindOfClass_(cls("UIColor")) && !(old && c.isEqual_(old))) view.setTextColor_(c); }
+function show(view, text) { view.setTextAlignment_(1); view.setNumberOfLines_(2); write(view, text || build()); clocks.addObject_(view); }
 function adopt() { for (const view of views(VIEW)) { const text = view.text(); if (isClock(text)) { theirs = text; show(view); } } }        // the clocks on screen
 function tick(always) {
   const now = Math.floor(Date.now() / 60000); if (!always && now === minute && !/[sSA]/.test(pref("timeFormat") + pref("dateFormat"))) return; minute = now;
@@ -26,12 +29,12 @@ function tick(always) {
 }
 
 const must = (sel, fn) => { if (!hook(VIEW, sel, fn)) throw new Error("no " + sel); };
-// The style would give both lines the status bar's large font.
-must("applyStyleAttributes:", (self, orig, attributes) => { const text = self.text(); if (!clocks.containsObject_(self) && !isClock(text) && !(text && text.includes("\n"))) orig(); else if (attributes) style = attributes; });
+// The style would give both lines the status bar's large font: only its colour is taken.
+must("applyStyleAttributes:", (self, orig, attributes) => { const text = self.text(); if (!clocks.containsObject_(self) && !isClock(text) && !(text && text.includes("\n"))) orig(); else if (attributes) { style = attributes; paint(self, attributes); } });
 must("setText:", (self, orig, text) => { if (isClock(text)) { theirs = text; show(self); } else orig(); });
 // The clock of the iPhone Duo is an attributed string. Our own two lines come through here too, and pass.
 must("setAttributedText:", (self, orig, text) => { const plain = text ? text.string() : null; if (isClock(plain)) { theirs = plain; show(self); } else orig(); });
-must("didMoveToWindow", (self, orig) => { orig(); if (self.window() && self.numberOfLines() === 2) self.setAttributedText_(build()); });
+must("didMoveToWindow", (self, orig) => { orig(); if (self.window() && self.numberOfLines() === 2) write(self, build()); });
 adopt(); every(1, () => tick(false)); onPrefs(() => tick(true));
 onSwitch(on => {
   if (on) { adopt(); tick(true); return; }

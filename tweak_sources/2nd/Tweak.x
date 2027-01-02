@@ -52,13 +52,29 @@ static NSAttributedString *buildTimeString(void) {
     return finalString;
 }
 
+// Our string has no colour of its own: the view's colour, which the status bar fits to what is behind it, is kept.
+static void setString(STUIStatusBarStringView *view, NSAttributedString *str) {
+    UIColor *colour = view.textColor;
+    view.attributedText = str;
+    if (colour) view.textColor = colour;
+}
+
+// The colour of a status bar style, without its font.
+static void applyStyleColor(STUIStatusBarStringView *view, id attributes) {
+    @try {
+        UIColor *colour = [attributes valueForKey:@"textColor"];
+        if (![colour isKindOfClass:[UIColor class]] || [colour isEqual:view.textColor]) return;
+        view.textColor = colour;
+    } @catch (__unused NSException *e) {}
+}
+
 static void refreshTrackedViews(void) {
     NSAttributedString *str = buildTimeString();
     for (STUIStatusBarStringView *view in [trackedTimeViews allObjects]) {     // a copy: a hook can add a clock meanwhile
         if (view.window || view.superview) {
             view.numberOfLines = 2;                       // keep 2-line layout so the date isn't clipped
             view.textAlignment = NSTextAlignmentCenter;
-            view.attributedText = str;
+            setString(view, str);
         }
     }
 }
@@ -92,7 +108,7 @@ static void applyTimeString(STUIStatusBarStringView *view) {
     @autoreleasepool {
         view.textAlignment = NSTextAlignmentCenter;
         view.numberOfLines = 2;
-        view.attributedText = buildTimeString();
+        setString(view, buildTimeString());
 
         if (!trackedTimeViews)
             trackedTimeViews = [NSHashTable weakObjectsHashTable];
@@ -119,6 +135,8 @@ static BOOL isClock(NSString *text) {
     NSString *text = self.text;
     if (![trackedTimeViews containsObject:self] && !isClock(text) && !(text && [text rangeOfString:@"\n"].location != NSNotFound)) {
         %orig;
+    } else if (arg1) {
+        applyStyleColor(self, arg1);          // else the clock keeps an old colour: white on a light wallpaper
     }
 }
 
@@ -145,7 +163,7 @@ static BOOL isClock(NSString *text) {
 - (void)didMoveToWindow {
     %orig;
     if (self.window && self.numberOfLines == 2) {
-        self.attributedText = buildTimeString();
+        setString(self, buildTimeString());
     }
 }
 
